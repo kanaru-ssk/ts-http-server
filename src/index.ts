@@ -13,30 +13,18 @@ const clock = newClock();
 const idGenerator = newSecureGenerator();
 const taskFactory = newTaskFactory(clock, idGenerator);
 
-function getTaskHandler(db: D1Database) {
-	const taskRepository = newD1TaskRepository(db);
-	const taskUseCase = newTaskUseCase(clock, taskFactory, taskRepository);
-	return newTaskHandler(taskUseCase);
-}
-
-app.get("/", (c) => {
-	return c.text("Hello Hono!");
-});
-
 app.get("/healthz", handleGetHealthz);
 
-app.post("/core/v1/task/get", (c) => getTaskHandler(c.env.DB).handleGetV1(c));
-app.post("/core/v1/task/listAll", (c) =>
-	getTaskHandler(c.env.DB).handleListAllV1(c),
-);
-app.post("/core/v1/task/create", (c) =>
-	getTaskHandler(c.env.DB).handleCreateV1(c),
-);
-app.post("/core/v1/task/update", (c) =>
-	getTaskHandler(c.env.DB).handleUpdateV1(c),
-);
-app.post("/core/v1/task/delete", (c) =>
-	getTaskHandler(c.env.DB).handleDeleteV1(c),
+const routes = app.route(
+	"/",
+	new Hono<{ Bindings: CloudflareBindings }>().use("*", async (c) => {
+		const taskRepository = newD1TaskRepository(c.env.DB);
+		const taskUseCase = newTaskUseCase(clock, taskFactory, taskRepository);
+		const taskHandler = newTaskHandler(taskUseCase);
+
+		return taskHandler.fetch(c.req.raw, c.env, c.executionCtx);
+	}),
 );
 
 export default app;
+export type AppType = typeof routes;
