@@ -40,62 +40,82 @@ function parseTaskRows(rows: TaskRow[]) {
 }
 
 export async function getTaskRepository(db: D1Database, id: TaskId) {
-	const row = await db
-		.prepare(
-			"SELECT id, title, status, created_at, updated_at FROM tasks WHERE id = ?",
-		)
-		.bind(id)
-		.first<TaskRow>();
-	if (!row) {
-		return err(TASK_ERROR.NOT_FOUND);
+	try {
+		const row = await db
+			.prepare(
+				"SELECT id, title, status, created_at, updated_at FROM tasks WHERE id = ?",
+			)
+			.bind(id)
+			.first<TaskRow>();
+		if (!row) {
+			return err(TASK_ERROR.NOT_FOUND);
+		}
+		return parseTaskRow(row);
+	} catch (_error) {
+		return err(TASK_ERROR.INTERNAL_SERVER_ERROR);
 	}
-	return parseTaskRow(row);
 }
 
 export async function listAllTaskRepository(db: D1Database) {
-	const { results } = await db
-		.prepare("SELECT id, title, status, created_at, updated_at FROM tasks")
-		.all<TaskRow>();
+	try {
+		const { results } = await db
+			.prepare("SELECT id, title, status, created_at, updated_at FROM tasks")
+			.all<TaskRow>();
 
-	return parseTaskRows(results);
+		return parseTaskRows(results);
+	} catch (_error) {
+		return err(TASK_ERROR.INTERNAL_SERVER_ERROR);
+	}
 }
 
 export async function createTaskRepository(db: D1Database, task: Task) {
-	await db
-		.prepare(
-			"INSERT INTO tasks (id, title, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
-		)
-		.bind(
-			task.id,
-			task.title,
-			task.status,
-			task.createdAt.toISOString(),
-			task.updatedAt.toISOString(),
-		)
-		.run();
-	return ok(task);
+	try {
+		await db
+			.prepare(
+				"INSERT INTO tasks (id, title, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?)",
+			)
+			.bind(
+				task.id,
+				task.title,
+				task.status,
+				task.createdAt.toISOString(),
+				task.updatedAt.toISOString(),
+			)
+			.run();
+		return ok(task);
+	} catch (_error) {
+		return err(TASK_ERROR.INTERNAL_SERVER_ERROR);
+	}
 }
 
 export async function updateTaskRepository(db: D1Database, task: Task) {
-	const result = await db
-		.prepare(
-			"UPDATE tasks SET title = ?, status = ?, updated_at = ? WHERE id = ?",
-		)
-		.bind(task.title, task.status, task.updatedAt.toISOString(), task.id)
-		.run();
-	if (result.meta.changes === 0) {
-		return err(TASK_ERROR.NOT_FOUND);
+	try {
+		const result = await db
+			.prepare(
+				"UPDATE tasks SET title = ?, status = ?, updated_at = ? WHERE id = ?",
+			)
+			.bind(task.title, task.status, task.updatedAt.toISOString(), task.id)
+			.run();
+		if (result.meta.changes === 0) {
+			return err(TASK_ERROR.NOT_FOUND);
+		}
+		return ok(task);
+	} catch (_error) {
+		return err(TASK_ERROR.INTERNAL_SERVER_ERROR);
 	}
-	return ok(task);
 }
 
 export async function deleteTaskRepository(db: D1Database, id: TaskId) {
-	const result = await db
-		.prepare("DELETE FROM tasks WHERE id = ?")
-		.bind(id)
-		.run();
-	if (result.meta.changes === 0) {
-		return err(TASK_ERROR.NOT_FOUND);
+	try {
+		const result = await db
+			.prepare("DELETE FROM tasks WHERE id = ?")
+			.bind(id)
+			.run();
+		if (result.meta.changes === 0) {
+			return err(TASK_ERROR.NOT_FOUND);
+		}
+		return ok(null);
+	} catch (_error) {
+		return err(TASK_ERROR.INTERNAL_SERVER_ERROR);
 	}
-	return ok(null);
 }
