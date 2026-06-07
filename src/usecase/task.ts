@@ -2,8 +2,8 @@ import type { Clock } from "@/lib/clock";
 import type { IDGenerator } from "@/lib/id";
 import type { Result } from "@/lib/result";
 import type { TaskError } from "@/models/task/error";
-import { newTask } from "@/models/task/factory";
-import { parseID, type Task, updateTitleAndStatus } from "@/models/task/model";
+import { newTask, updateTitleAndStatus } from "@/models/task/factory";
+import type { Task, TaskId, TaskStatus, TaskTitle } from "@/models/task/model";
 import {
 	createTaskRepository,
 	deleteTaskRepository,
@@ -24,13 +24,8 @@ export interface TaskUseCase {
 	delete: (id: string) => Promise<Result<null, TaskError>>;
 }
 
-export async function getTaskUseCase(db: D1Database, id: string) {
-	const parsedId = parseID(id);
-	if (!parsedId.ok) {
-		return parsedId;
-	}
-
-	return getTaskRepository(db, parsedId.value);
+export async function getTaskUseCase(db: D1Database, id: TaskId) {
+	return getTaskRepository(db, id);
 }
 
 export async function listAllTaskUseCase(db: D1Database) {
@@ -41,7 +36,7 @@ export async function createTaskUseCase(
 	clock: Clock,
 	idGenerator: IDGenerator,
 	db: D1Database,
-	title: string,
+	title: TaskTitle,
 ) {
 	const newTaskResult = newTask(clock, idGenerator, title);
 	if (!newTaskResult.ok) {
@@ -54,16 +49,11 @@ export async function createTaskUseCase(
 export async function updateTaskUseCase(
 	clock: Clock,
 	db: D1Database,
-	id: string,
-	title: string,
-	status: string,
+	id: TaskId,
+	title: TaskTitle,
+	status: TaskStatus,
 ) {
-	const parsedId = parseID(id);
-	if (!parsedId.ok) {
-		return parsedId;
-	}
-
-	const existTaskResult = await getTaskRepository(db, parsedId.value);
+	const existTaskResult = await getTaskRepository(db, id);
 	if (!existTaskResult.ok) {
 		return existTaskResult;
 	}
@@ -81,11 +71,6 @@ export async function updateTaskUseCase(
 	return updateTaskRepository(db, updatedTaskResult.value);
 }
 
-export async function deleteTaskUseCase(db: D1Database, id: string) {
-	const parsedId = parseID(id);
-	if (!parsedId.ok) {
-		return parsedId;
-	}
-
-	return deleteTaskRepository(db, parsedId.value);
+export async function deleteTaskUseCase(db: D1Database, id: TaskId) {
+	return deleteTaskRepository(db, id);
 }

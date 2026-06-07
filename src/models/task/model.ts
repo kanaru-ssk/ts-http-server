@@ -1,83 +1,62 @@
-import type { Clock } from "@/lib/clock";
-import { err, ok, type Result } from "@/lib/result";
-import { TASK_ERROR, type TaskError } from "./error";
+import { z } from "zod";
+import { err, ok } from "@/lib/result";
+import { TASK_ERROR } from "./error";
 
-export const STATUS = {
+export const taskIdSchema = z.uuid().brand("taskId");
+export type TaskId = z.infer<typeof taskIdSchema>;
+
+export const taskTitleSchema = z
+	.string()
+	.nonempty()
+	.max(255)
+	.brand("taskTitle");
+export type TaskTitle = z.infer<typeof taskTitleSchema>;
+
+export const TASK_STATUS = {
 	TODO: "TODO",
 	IN_PROGRESS: "IN_PROGRESS",
 	DONE: "DONE",
 } as const;
+export const taskStatusSchema = z
+	.enum(Object.values(TASK_STATUS))
+	.brand("taskStatus");
+export type TaskStatus = z.infer<typeof taskStatusSchema>;
 
-export type Status = (typeof STATUS)[keyof typeof STATUS];
+export const taskSchema = z
+	.object({
+		id: taskIdSchema,
+		title: taskTitleSchema,
+		status: taskStatusSchema,
+		createdAt: z.date(),
+		updatedAt: z.date(),
+	})
+	.brand("task");
 
-export type Task = {
-	id: string;
-	title: string;
-	status: Status;
-	createdAt: Date;
-	updatedAt: Date;
-};
-
-export function updateTitleAndStatus(
-	clock: Clock,
-	task: Task,
-	title: string,
-	status: string,
-): Result<Task, TaskError> {
-	const parsedTitle = parseTitle(title);
-	if (!parsedTitle.ok) {
-		return parsedTitle;
-	}
-
-	const parsedStatus = parseStatus(status);
-	if (!parsedStatus.ok) {
-		return parsedStatus;
-	}
-
-	const now = clock.now();
-
-	return ok({
-		...task,
-		title: parsedTitle.value,
-		status: parsedStatus.value,
-		updatedAt: now,
-	});
-}
+export type Task = z.infer<typeof taskSchema>;
 
 export function parseID(id: string) {
-	const s = id.trim();
-	if (s === "") {
+	const parsed = taskIdSchema.safeParse(id);
+	if (!parsed.success) {
 		return err(TASK_ERROR.INVALID_ID);
 	}
 
-	if (s.length > 255) {
-		return err(TASK_ERROR.INVALID_ID);
-	}
-
-	return ok(s);
+	return ok(parsed.data);
 }
 
-export function parseTitle(title: string): Result<string, TaskError> {
-	const s = title.trim();
-	if (s === "") {
+export function parseTitle(title: string) {
+	const parsed = taskTitleSchema.safeParse(title);
+	if (!parsed.success) {
 		return err(TASK_ERROR.INVALID_TITLE);
 	}
 
-	if (s.length > 255) {
-		return err(TASK_ERROR.INVALID_TITLE);
-	}
-
-	return ok(s);
+	return ok(parsed.data);
 }
 
-export function parseStatus(status: string): Result<Status, TaskError> {
-	if (
-		status !== STATUS.TODO &&
-		status !== STATUS.IN_PROGRESS &&
-		status !== STATUS.DONE
-	) {
+export function parseStatus(status: string) {
+	const parsed = taskStatusSchema.safeParse(status);
+	if (!parsed.success) {
 		return err(TASK_ERROR.INVALID_STATUS);
 	}
 
-	return ok(status);
+	return ok(parsed.data);
 }

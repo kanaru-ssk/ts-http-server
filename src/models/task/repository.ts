@@ -1,6 +1,6 @@
 import { err, ok, type Result } from "@/lib/result";
 import { TASK_ERROR, type TaskError } from "./error";
-import type { Status, Task } from "./model";
+import { type Task, type TaskStatus, taskSchema } from "./model";
 
 export interface TaskRepository {
 	get: (id: string) => Promise<Result<Task, TaskError>>;
@@ -19,14 +19,33 @@ type TaskRow = {
 	updated_at: string;
 };
 
-function mapRowToDomain(row: TaskRow): Task {
-	return {
+function parseTaskRow(row: TaskRow) {
+	const parsed = taskSchema.safeParse({
 		id: row.id,
 		title: row.title,
-		status: row.status as Status,
+		status: row.status as TaskStatus,
 		createdAt: new Date(row.created_at),
 		updatedAt: new Date(row.updated_at),
-	};
+	});
+	if (!parsed.success) {
+		return err(TASK_ERROR.INVALID_TASK);
+	}
+	return ok(parsed.data);
+}
+
+function parseTaskRows(rows: TaskRow[]) {
+	const mapped = rows.map((row) => ({
+		id: row.id,
+		title: row.title,
+		status: row.status as TaskStatus,
+		createdAt: new Date(row.created_at),
+		updatedAt: new Date(row.updated_at),
+	}));
+	const parsed = taskSchema.array().safeParse(mapped);
+	if (!parsed.success) {
+		return err(TASK_ERROR.INVALID_TASK);
+	}
+	return ok(parsed.data);
 }
 
 export async function getTaskRepository(db: D1Database, id: string) {
@@ -39,14 +58,15 @@ export async function getTaskRepository(db: D1Database, id: string) {
 	if (!row) {
 		return err(TASK_ERROR.NOT_FOUND);
 	}
-	return ok(mapRowToDomain(row));
+	return parseTaskRow(row);
 }
 
 export async function listAllTaskRepository(db: D1Database) {
 	const { results } = await db
 		.prepare("SELECT id, title, status, created_at, updated_at FROM tasks")
 		.all<TaskRow>();
-	return ok(results.map(mapRowToDomain));
+
+	return parseTaskRows(results);
 }
 
 export async function createTaskRepository(db: D1Database, task: Task) {
