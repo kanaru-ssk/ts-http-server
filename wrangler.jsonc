@@ -6,10 +6,30 @@
 	"d1_databases": [
 		{
 			"binding": "DB",
-			"database_name": "local-db",
+			"database_name": "local-db-ts-http-server",
 			"database_id": "c020574a-5623-407b-be0c-cd192bab9545"
 		}
-	]
+	],
+	"env": {
+		"stg": {
+			"d1_databases": [
+				{
+					"binding": "DB",
+					"database_name": "stg-db-ts-http-server",
+					"database_id": "db874714-b28f-4f26-a55a-41036f7a39d1"
+				}
+			]
+		},
+		"prod": {
+			"d1_databases": [
+				{
+					"binding": "DB",
+					"database_name": "prod-db-ts-http-server",
+					"database_id": "c498b653-2303-4e36-b805-c0ec04a2ef50"
+				}
+			]
+		}
+	}
 	// "compatibility_flags": [
 	//   "nodejs_compat"
 	// ],

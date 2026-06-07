@@ -3,10 +3,17 @@
 	"type": "module",
 	"scripts": {
 		"dev": "wrangler dev",
-		"deploy": "wrangler deploy --minify",
 		"cf-typegen": "wrangler types --env-interface CloudflareBindings",
 		"lint": "biome check",
-		"format": "biome check --write --unsafe"
+		"format": "biome check --write --unsafe",
+		"deploy:stg": "wrangler deploy --minify --env stg",
+		"deploy:prod": "wrangler deploy --minify --env prod",
+		"migrate:list:local": "wrangler d1 migrations list local-db-ts-http-server --local",
+		"migrate:apply:local": "wrangler d1 migrations apply local-db-ts-http-server --local",
+		"migrate:list:stg": "wrangler d1 migrations list stg-db-ts-http-server --remote --env stg",
+		"migrate:apply:stg": "wrangler d1 migrations apply stg-db-ts-http-server --remote --env stg",
+		"migrate:list:prod": "wrangler d1 migrations list prod-db-ts-http-server --remote --env prod",
+		"migrate:apply:prod": "wrangler d1 migrations apply prod-db-ts-http-server --remote --env prod"
 	},
 	"dependencies": {
 		"hono": "^4.12.23",
