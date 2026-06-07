@@ -1,5 +1,4 @@
 import { zValidator } from "@hono/zod-validator";
-import type { Context } from "hono";
 import { Hono } from "hono";
 import z from "zod";
 import { newClock } from "@/lib/clock";
@@ -34,7 +33,7 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
 				return c.json({ error: HANDLER_ERROR.BAD_REQUEST }, 400);
 			}
 		}),
-		async (c: Context) => {
+		async (c) => {
 			const { id } = c.req.valid("query");
 			const result = await getTaskUseCase(c.env.DB, id);
 			if (result.ok) {
@@ -52,7 +51,7 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
 		},
 	)
 
-	.get("/v1/task/listAll", async (c: Context) => {
+	.get("/v1/task/listAll", async (c) => {
 		const result = await listAllTaskUseCase(c.env.DB);
 		if (result.ok) {
 			return c.json(result.value);
@@ -71,7 +70,7 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
 				return c.json({ error: HANDLER_ERROR.BAD_REQUEST }, 400);
 			}
 		}),
-		async (c: Context) => {
+		async (c) => {
 			const { title } = c.req.valid("json");
 			const result = await createTaskUseCase(
 				clock,
@@ -105,7 +104,7 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
 				}
 			},
 		),
-		async (c: Context) => {
+		async (c) => {
 			const { id, title, status } = c.req.valid("json");
 			const result = await updateTaskUseCase(
 				clock,
@@ -136,7 +135,7 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
 				return c.json({ error: TASK_ERROR.INVALID_ID }, 400);
 			}
 		}),
-		async (c: Context) => {
+		async (c) => {
 			const { id } = c.req.valid("json");
 			const result = await deleteTaskUseCase(c.env.DB, id);
 			if (result.ok) {

@@ -16,12 +16,12 @@
 		"migrate:apply:prod": "wrangler d1 migrations apply prod-db-ts-http-server --remote --env prod"
 	},
 	"dependencies": {
-		"@hono/zod-validator": "^0.4.1",
+		"@hono/zod-validator": "^0.8.0",
 		"hono": "^4.12.23",
 		"zod": "^4.4.3"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.4.16",
-		"wrangler": "^4.4.0"
+		"wrangler": "^4.97.0"
 	}
 }
