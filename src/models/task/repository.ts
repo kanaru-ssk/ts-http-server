@@ -1,15 +1,6 @@
-import { err, ok, type Result } from "@/lib/result";
-import { TASK_ERROR, type TaskError } from "./error";
+import { err, ok } from "@/lib/result";
+import { TASK_ERROR } from "./error";
 import { type Task, type TaskStatus, taskSchema } from "./model";
-
-export interface TaskRepository {
-	get: (id: string) => Promise<Result<Task, TaskError>>;
-	listAll: () => Promise<Result<Task[], TaskError>>;
-
-	create: (task: Task) => Promise<Result<Task, TaskError>>;
-	update: (task: Task) => Promise<Result<Task, TaskError>>;
-	delete: (id: string) => Promise<Result<null, TaskError>>;
-}
 
 type TaskRow = {
 	id: string;
