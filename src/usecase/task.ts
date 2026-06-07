@@ -1,9 +1,16 @@
-import { parseID, type Task, updateTitleAndStatus } from "@/domain/task/entity";
-import type { TaskError } from "@/domain/task/error";
-import type { TaskFactory } from "@/domain/task/factory";
-import type { TaskRepository } from "@/domain/task/repository";
 import type { Clock } from "@/lib/clock";
+import type { IDGenerator } from "@/lib/id";
 import type { Result } from "@/lib/result";
+import type { TaskError } from "@/models/task/error";
+import { newTask } from "@/models/task/factory";
+import { parseID, type Task, updateTitleAndStatus } from "@/models/task/model";
+import {
+	createTaskRepository,
+	deleteTaskRepository,
+	getTaskRepository,
+	listAllTaskRepository,
+	updateTaskRepository,
+} from "@/models/task/repository";
 
 export interface TaskUseCase {
 	get: (id: string) => Promise<Result<Task, TaskError>>;
@@ -17,65 +24,68 @@ export interface TaskUseCase {
 	delete: (id: string) => Promise<Result<null, TaskError>>;
 }
 
-export function newTaskUseCase(
+export async function getTaskUseCase(db: D1Database, id: string) {
+	const parsedId = parseID(id);
+	if (!parsedId.ok) {
+		return parsedId;
+	}
+
+	return getTaskRepository(db, parsedId.value);
+}
+
+export async function listAllTaskUseCase(db: D1Database) {
+	return listAllTaskRepository(db);
+}
+
+export async function createTaskUseCase(
 	clock: Clock,
-	taskFactory: TaskFactory,
-	taskRepository: TaskRepository,
-): TaskUseCase {
-	async function get(id: string) {
-		const parsedId = parseID(id);
-		if (!parsedId.ok) {
-			return parsedId;
-		}
-
-		return taskRepository.get(parsedId.value);
+	idGenerator: IDGenerator,
+	db: D1Database,
+	title: string,
+) {
+	const newTaskResult = newTask(clock, idGenerator, title);
+	if (!newTaskResult.ok) {
+		return newTaskResult;
 	}
 
-	async function listAll() {
-		return taskRepository.listAll();
+	return createTaskRepository(db, newTaskResult.value);
+}
+
+export async function updateTaskUseCase(
+	clock: Clock,
+	db: D1Database,
+	id: string,
+	title: string,
+	status: string,
+) {
+	const parsedId = parseID(id);
+	if (!parsedId.ok) {
+		return parsedId;
 	}
 
-	async function create(title: string) {
-		const newTaskResult = taskFactory.newTask(title);
-		if (!newTaskResult.ok) {
-			return newTaskResult;
-		}
-
-		return taskRepository.create(newTaskResult.value);
+	const existTaskResult = await getTaskRepository(db, parsedId.value);
+	if (!existTaskResult.ok) {
+		return existTaskResult;
 	}
 
-	async function update(id: string, title: string, status: string) {
-		const parsedId = parseID(id);
-		if (!parsedId.ok) {
-			return parsedId;
-		}
-
-		const existTaskResult = await taskRepository.get(parsedId.value);
-		if (!existTaskResult.ok) {
-			return existTaskResult;
-		}
-
-		const updatedTaskResult = updateTitleAndStatus(
-			clock,
-			existTaskResult.value,
-			title,
-			status,
-		);
-		if (!updatedTaskResult.ok) {
-			return updatedTaskResult;
-		}
-
-		return taskRepository.update(updatedTaskResult.value);
+	const updatedTaskResult = updateTitleAndStatus(
+		clock,
+		existTaskResult.value,
+		title,
+		status,
+	);
+	if (!updatedTaskResult.ok) {
+		return updatedTaskResult;
 	}
 
-	async function _delete(id: string) {
-		const parsedId = parseID(id);
-		if (!parsedId.ok) {
-			return parsedId;
-		}
+	return updateTaskRepository(db, updatedTaskResult.value);
+}
 
-		return taskRepository.delete(parsedId.value);
+export async function deleteTaskUseCase(db: D1Database, id: string) {
+	const parsedId = parseID(id);
+	if (!parsedId.ok) {
+		return parsedId;
 	}
 
-	return { get, listAll, create, update, delete: _delete };
+	return deleteTaskRepository(db, parsedId.value);
 }

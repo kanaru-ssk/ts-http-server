@@ -2,7 +2,7 @@ export interface IDGenerator {
 	newID(): string;
 }
 
-export const newSecureGenerator = (): IDGenerator => {
+export const newIdGenerator = (): IDGenerator => {
 	return {
 		newID: () => crypto.randomUUID(),
 	};
