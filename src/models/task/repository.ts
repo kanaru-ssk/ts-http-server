@@ -51,7 +51,8 @@ export async function getTaskRepository(db: D1Database, id: TaskId) {
 			return err(TASK_ERROR.NOT_FOUND);
 		}
 		return parseTaskRow(row);
-	} catch (_error) {
+	} catch (error) {
+		console.error("Database error in getTaskRepository:", error);
 		return err(TASK_ERROR.INTERNAL_SERVER_ERROR);
 	}
 }
@@ -63,7 +64,8 @@ export async function listAllTaskRepository(db: D1Database) {
 			.all<TaskRow>();
 
 		return parseTaskRows(results);
-	} catch (_error) {
+	} catch (error) {
+		console.error("Database error in listAllTaskRepository:", error);
 		return err(TASK_ERROR.INTERNAL_SERVER_ERROR);
 	}
 }
@@ -83,7 +85,8 @@ export async function createTaskRepository(db: D1Database, task: Task) {
 			)
 			.run();
 		return ok(task);
-	} catch (_error) {
+	} catch (error) {
+		console.error("Database error in createTaskRepository:", error);
 		return err(TASK_ERROR.INTERNAL_SERVER_ERROR);
 	}
 }
@@ -100,7 +103,8 @@ export async function updateTaskRepository(db: D1Database, task: Task) {
 			return err(TASK_ERROR.NOT_FOUND);
 		}
 		return ok(task);
-	} catch (_error) {
+	} catch (error) {
+		console.error("Database error in updateTaskRepository:", error);
 		return err(TASK_ERROR.INTERNAL_SERVER_ERROR);
 	}
 }
@@ -115,7 +119,8 @@ export async function deleteTaskRepository(db: D1Database, id: TaskId) {
 			return err(TASK_ERROR.NOT_FOUND);
 		}
 		return ok(null);
-	} catch (_error) {
+	} catch (error) {
+		console.error("Database error in deleteTaskRepository:", error);
 		return err(TASK_ERROR.INTERNAL_SERVER_ERROR);
 	}
 }
