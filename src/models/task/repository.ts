@@ -1,6 +1,6 @@
 import { err, ok } from "@/lib/result";
 import { TASK_ERROR } from "./error";
-import { type Task, type TaskStatus, taskSchema } from "./model";
+import { type Task, type TaskId, type TaskStatus, taskSchema } from "./model";
 
 type TaskRow = {
 	id: string;
@@ -39,7 +39,7 @@ function parseTaskRows(rows: TaskRow[]) {
 	return ok(parsed.data);
 }
 
-export async function getTaskRepository(db: D1Database, id: string) {
+export async function getTaskRepository(db: D1Database, id: TaskId) {
 	const row = await db
 		.prepare(
 			"SELECT id, title, status, created_at, updated_at FROM tasks WHERE id = ?",
@@ -89,7 +89,7 @@ export async function updateTaskRepository(db: D1Database, task: Task) {
 	return ok(task);
 }
 
-export async function deleteTaskRepository(db: D1Database, id: string) {
+export async function deleteTaskRepository(db: D1Database, id: TaskId) {
 	const result = await db
 		.prepare("DELETE FROM tasks WHERE id = ?")
 		.bind(id)
