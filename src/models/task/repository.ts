@@ -25,18 +25,25 @@ function parseTaskRow(row: TaskRow) {
 }
 
 function parseTaskRows(rows: TaskRow[]) {
-	const mapped = rows.map((row) => ({
-		id: row.id,
-		title: row.title,
-		status: row.status as TaskStatus,
-		createdAt: new Date(row.created_at),
-		updatedAt: new Date(row.updated_at),
-	}));
-	const parsed = taskSchema.array().safeParse(mapped);
-	if (!parsed.success) {
-		return err(TASK_ERROR.INVALID_TASK);
+	const validTasks: Task[] = [];
+	for (const row of rows) {
+		const parsed = taskSchema.safeParse({
+			id: row.id,
+			title: row.title,
+			status: row.status as TaskStatus,
+			createdAt: new Date(row.created_at),
+			updatedAt: new Date(row.updated_at),
+		});
+		if (parsed.success) {
+			validTasks.push(parsed.data);
+		} else {
+			console.warn(
+				`Skipping malformed database row (ID: ${row.id}):`,
+				parsed.error,
+			);
+		}
 	}
-	return ok(parsed.data);
+	return ok(validTasks);
 }
 
 export async function getTaskRepository(db: D1Database, id: TaskId) {
