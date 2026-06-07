@@ -21,14 +21,13 @@ const clock = newClock();
 const idGenerator = newIdGenerator();
 
 const app = new Hono<{ Bindings: CloudflareBindings }>()
-	.post("/v1/task/get", async (c: Context) => {
-		const bodySchema = z.object({ id: z.string() });
-		const body = bodySchema.safeParse(await c.req.json());
-		if (!body.success) {
+	.get("/v1/task/get", async (c: Context) => {
+		const id = c.req.query("id");
+		if (!id) {
 			return c.json({ error: HANDLER_ERROR.BAD_REQUEST }, 400);
 		}
 
-		const result = await getTaskUseCase(c.env.DB, body.data.id);
+		const result = await getTaskUseCase(c.env.DB, id);
 		if (result.ok) {
 			return c.json(result.value);
 		}
@@ -44,7 +43,7 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
 		return c.json({ error: HANDLER_ERROR.INTERNAL_SERVER_ERROR }, 500);
 	})
 
-	.post("/v1/task/listAll", async (c: Context) => {
+	.get("/v1/task/listAll", async (c: Context) => {
 		const result = await listAllTaskUseCase(c.env.DB);
 		if (result.ok) {
 			return c.json(result.value);
