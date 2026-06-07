@@ -16,6 +16,7 @@
 		"migrate:apply:prod": "wrangler d1 migrations apply prod-db-ts-http-server --remote --env prod"
 	},
 	"dependencies": {
+		"@hono/zod-validator": "^0.4.1",
 		"hono": "^4.12.23",
 		"zod": "^4.4.3"
 	},

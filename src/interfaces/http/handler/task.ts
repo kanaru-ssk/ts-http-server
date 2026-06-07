@@ -1,3 +1,4 @@
+import { zValidator } from "@hono/zod-validator";
 import type { Context } from "hono";
 import { Hono } from "hono";
 import z from "zod";
@@ -26,26 +27,30 @@ const clock = newClock();
 const idGenerator = newIdGenerator();
 
 const app = new Hono<{ Bindings: CloudflareBindings }>()
-	.get("/v1/task/get", async (c: Context) => {
-		const parsedId = taskIdSchema.safeParse(c.req.query("id"));
-		if (!parsedId.success) {
-			return c.json({ error: HANDLER_ERROR.BAD_REQUEST }, 400);
-		}
+	.get(
+		"/v1/task/get",
+		zValidator("query", z.object({ id: taskIdSchema }), (result, c) => {
+			if (!result.success) {
+				return c.json({ error: HANDLER_ERROR.BAD_REQUEST }, 400);
+			}
+		}),
+		async (c: Context) => {
+			const { id } = c.req.valid("query");
+			const result = await getTaskUseCase(c.env.DB, id);
+			if (result.ok) {
+				return c.json(result.value);
+			}
 
-		const result = await getTaskUseCase(c.env.DB, parsedId.data);
-		if (result.ok) {
-			return c.json(result.value);
-		}
+			if (result.error === TASK_ERROR.NOT_FOUND) {
+				return c.json({ error: result.error }, 404);
+			}
 
-		if (result.error === TASK_ERROR.NOT_FOUND) {
-			return c.json({ error: result.error }, 404);
-		}
-
-		return c.json(
-			{ error: result.error ?? HANDLER_ERROR.INTERNAL_SERVER_ERROR },
-			500,
-		);
-	})
+			return c.json(
+				{ error: result.error ?? HANDLER_ERROR.INTERNAL_SERVER_ERROR },
+				500,
+			);
+		},
+	)
 
 	.get("/v1/task/listAll", async (c: Context) => {
 		const result = await listAllTaskUseCase(c.env.DB);
@@ -59,78 +64,91 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
 		);
 	})
 
-	.post("/v1/task/create", async (c: Context) => {
-		const bodySchema = z.object({ title: taskTitleSchema });
-		const body = bodySchema.safeParse(await c.req.json());
-		if (!body.success) {
-			return c.json({ error: HANDLER_ERROR.BAD_REQUEST }, 400);
-		}
+	.post(
+		"/v1/task/create",
+		zValidator("json", z.object({ title: taskTitleSchema }), (result, c) => {
+			if (!result.success) {
+				return c.json({ error: HANDLER_ERROR.BAD_REQUEST }, 400);
+			}
+		}),
+		async (c: Context) => {
+			const { title } = c.req.valid("json");
+			const result = await createTaskUseCase(
+				clock,
+				idGenerator,
+				c.env.DB,
+				title,
+			);
+			if (result.ok) {
+				return c.json(result.value);
+			}
 
-		const result = await createTaskUseCase(
-			clock,
-			idGenerator,
-			c.env.DB,
-			body.data.title,
-		);
-		if (result.ok) {
-			return c.json(result.value);
-		}
+			return c.json(
+				{ error: result.error ?? HANDLER_ERROR.INTERNAL_SERVER_ERROR },
+				500,
+			);
+		},
+	)
 
-		return c.json(
-			{ error: result.error ?? HANDLER_ERROR.INTERNAL_SERVER_ERROR },
-			500,
-		);
-	})
+	.post(
+		"/v1/task/update",
+		zValidator(
+			"json",
+			z.object({
+				id: taskIdSchema,
+				title: taskTitleSchema,
+				status: taskStatusSchema,
+			}),
+			(result, c) => {
+				if (!result.success) {
+					return c.json({ error: HANDLER_ERROR.BAD_REQUEST }, 400);
+				}
+			},
+		),
+		async (c: Context) => {
+			const { id, title, status } = c.req.valid("json");
+			const result = await updateTaskUseCase(
+				clock,
+				c.env.DB,
+				id,
+				title,
+				status,
+			);
+			if (result.ok) {
+				return c.json(result.value);
+			}
 
-	.post("/v1/task/update", async (c: Context) => {
-		const bodySchema = z.object({
-			id: taskIdSchema,
-			title: taskTitleSchema,
-			status: taskStatusSchema,
-		});
-		const body = bodySchema.safeParse(await c.req.json());
-		if (!body.success) {
-			return c.json({ error: HANDLER_ERROR.BAD_REQUEST }, 400);
-		}
+			if (result.error === TASK_ERROR.NOT_FOUND) {
+				return c.json({ error: result.error }, 404);
+			}
 
-		const result = await updateTaskUseCase(
-			clock,
-			c.env.DB,
-			body.data.id,
-			body.data.title,
-			body.data.status,
-		);
-		if (result.ok) {
-			return c.json(result.value);
-		}
+			return c.json(
+				{ error: result.error ?? HANDLER_ERROR.INTERNAL_SERVER_ERROR },
+				500,
+			);
+		},
+	)
 
-		if (result.error === TASK_ERROR.NOT_FOUND) {
-			return c.json({ error: result.error }, 404);
-		}
+	.post(
+		"/v1/task/delete",
+		zValidator("json", z.object({ id: taskIdSchema }), (result, c) => {
+			if (!result.success) {
+				return c.json({ error: TASK_ERROR.INVALID_ID }, 400);
+			}
+		}),
+		async (c: Context) => {
+			const { id } = c.req.valid("json");
+			const result = await deleteTaskUseCase(c.env.DB, id);
+			if (result.ok) {
+				return c.json(result.value);
+			}
 
-		return c.json(
-			{ error: result.error ?? HANDLER_ERROR.INTERNAL_SERVER_ERROR },
-			500,
-		);
-	})
+			if (result.error === TASK_ERROR.NOT_FOUND) {
+				return c.json({ error: result.error }, 404);
+			}
 
-	.post("/v1/task/delete", async (c: Context) => {
-		const bodySchema = z.object({ id: taskIdSchema });
-		const body = bodySchema.safeParse(await c.req.json());
-		if (!body.success) {
-			return c.json({ error: TASK_ERROR.INVALID_ID }, 400);
-		}
-
-		const result = await deleteTaskUseCase(c.env.DB, body.data.id);
-		if (result.ok) {
-			return c.json(result.value);
-		}
-
-		if (result.error === TASK_ERROR.NOT_FOUND) {
-			return c.json({ error: result.error }, 404);
-		}
-
-		return c.json({ error: HANDLER_ERROR.INTERNAL_SERVER_ERROR }, 500);
-	});
+			return c.json({ error: HANDLER_ERROR.INTERNAL_SERVER_ERROR }, 500);
+		},
+	);
 
 export default app;
