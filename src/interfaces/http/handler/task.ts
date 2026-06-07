@@ -53,7 +53,10 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
 			return c.json(result.value);
 		}
 
-		return c.json({ error: result.error }, 500);
+		return c.json(
+			{ error: result.error ?? HANDLER_ERROR.INTERNAL_SERVER_ERROR },
+			500,
+		);
 	})
 
 	.post("/v1/task/create", async (c: Context) => {
@@ -73,7 +76,10 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
 			return c.json(result.value);
 		}
 
-		return c.json({ error: result.error }, 500);
+		return c.json(
+			{ error: result.error ?? HANDLER_ERROR.INTERNAL_SERVER_ERROR },
+			500,
+		);
 	})
 
 	.post("/v1/task/update", async (c: Context) => {
@@ -102,7 +108,10 @@ const app = new Hono<{ Bindings: CloudflareBindings }>()
 			return c.json({ error: result.error }, 404);
 		}
 
-		return c.json({ error: result.error }, 500);
+		return c.json(
+			{ error: result.error ?? HANDLER_ERROR.INTERNAL_SERVER_ERROR },
+			500,
+		);
 	})
 
 	.post("/v1/task/delete", async (c: Context) => {
