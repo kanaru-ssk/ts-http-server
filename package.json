@@ -8,14 +8,18 @@
     "deploy": "cf deploy",
     "check": "cf workers types && vp check",
     "fix": "cf workers types && vp check --fix",
-    "test": "cf workers types && vp test run"
+    "test": "cf workers types && vp test run",
+    "db:new": "cf d1 migrations create --dir db/migrations",
+    "db:migrate": "cf d1 migrations apply c020574a-5623-407b-be0c-cd192bab9545 --local --dir db/migrations",
+    "db:seed": "node scripts/seed-local.ts"
   },
   "dependencies": {
     "hono": "^5.0.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^2.1.0",
+    "@cloudflare/vite-plugin": "^2.1.1",
+    "@cloudflare/vitest-plugin": "^1.12.1",
     "@hono/cli": "^1.0.1",
     "cf": "^1.1.0",
     "vite": "npm:@voidzero-dev/vite-plus-core@^8.4.4000",

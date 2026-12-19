@@ -1,4 +1,4 @@
-import { defineConfig } from "cf/config";
+import { bindings, defineConfig } from "cf/config";
 import * as entrypoint from "./app/index.ts" with { type: "cf-worker" };
 
 export default defineConfig({
@@ -6,5 +6,11 @@ export default defineConfig({
     name: "ts-http-server",
     compatibilityDate: "2026-12-10",
     entrypoint,
+    env: {
+      DB: bindings.d1({
+        id: "c020574a-5623-407b-be0c-cd192bab9545",
+        name: "local-db-ts-http-server",
+      }),
+    },
   },
 });

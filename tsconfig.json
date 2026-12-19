@@ -10,10 +10,17 @@
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
     "skipLibCheck": true,
-    "types": [],
+    "types": ["@cloudflare/vitest-plugin/types"],
     "lib": ["ESNext"],
     "jsx": "react-jsx",
     "jsxImportSource": "hono/jsx"
   },
-  "include": ["app", "cloudflare.config.ts", "vite.config.ts", ".cloudflare/types"]
+  "include": [
+    "app",
+    "db",
+    "cloudflare.config.ts",
+    "vite.config.ts",
+    "vitest.config.ts",
+    ".cloudflare/types"
+  ]
 }

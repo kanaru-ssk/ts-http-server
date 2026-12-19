@@ -2,8 +2,9 @@ import { Hono } from "hono";
 import { getTaskHandler } from "./http/handlers/task.ts";
 import { errorHandler } from "./http/handlers/error.ts";
 import { HTTPException } from "hono/http-exception";
+import type { AppEnv } from "./factory.ts";
 
-const app = new Hono();
+const app = new Hono<AppEnv>();
 
 app.post("/api/v1/task/get", getTaskHandler);
 
