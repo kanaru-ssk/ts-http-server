@@ -1,27 +1,24 @@
 {
-	"name": "ts-http-server",
-	"type": "module",
-	"scripts": {
-		"dev": "wrangler dev",
-		"cf-typegen": "wrangler types --env-interface CloudflareBindings",
-		"lint": "biome check",
-		"format": "biome check --write --unsafe",
-		"deploy:stg": "wrangler deploy --minify --env stg",
-		"deploy:prod": "wrangler deploy --minify --env prod",
-		"migrate:list:local": "wrangler d1 migrations list local-db-ts-http-server --local",
-		"migrate:apply:local": "wrangler d1 migrations apply local-db-ts-http-server --local",
-		"migrate:list:stg": "wrangler d1 migrations list stg-db-ts-http-server --remote --env stg",
-		"migrate:apply:stg": "wrangler d1 migrations apply stg-db-ts-http-server --remote --env stg",
-		"migrate:list:prod": "wrangler d1 migrations list prod-db-ts-http-server --remote --env prod",
-		"migrate:apply:prod": "wrangler d1 migrations apply prod-db-ts-http-server --remote --env prod"
-	},
-	"dependencies": {
-		"@hono/zod-validator": "^0.8.0",
-		"hono": "^4.12.23",
-		"zod": "^4.4.3"
-	},
-	"devDependencies": {
-		"@biomejs/biome": "2.4.16",
-		"wrangler": "^4.97.0"
-	}
+  "name": "ts-http-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "cf dev",
+    "build": "cf build",
+    "deploy": "cf deploy",
+    "check": "cf workers types && vp check",
+    "fix": "cf workers types && vp check --fix",
+    "test": "cf workers types && vp test run"
+  },
+  "dependencies": {
+    "hono": "^5.0.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.1.0",
+    "@hono/cli": "^1.0.1",
+    "cf": "^1.1.0",
+    "vite": "^8.4.4",
+    "vite-plus": "^1.11.0"
+  }
 }
