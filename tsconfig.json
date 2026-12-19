@@ -15,5 +15,5 @@
     "jsx": "react-jsx",
     "jsxImportSource": "hono/jsx"
   },
-  "include": ["src", "cloudflare.config.ts", "vite.config.ts", ".cloudflare/types"]
+  "include": ["app", "cloudflare.config.ts", "vite.config.ts", ".cloudflare/types"]
 }
