@@ -10,8 +10,7 @@
     "fix": "cf workers types && vp check --fix",
     "test": "cf workers types && vp test run",
     "db:new": "cf d1 migrations create --dir db/migrations",
-    "db:migrate": "cf d1 migrations apply c020574a-5623-407b-be0c-cd192bab9545 --local --dir db/migrations",
-    "db:seed": "node scripts/seed-local.ts"
+    "db:migrate": "cf d1 migrations apply c020574a-5623-407b-be0c-cd192bab9545 --local --dir db/migrations"
   },
   "dependencies": {
     "hono": "^5.0.3",
