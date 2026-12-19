@@ -18,7 +18,7 @@
     "@cloudflare/vite-plugin": "^2.1.0",
     "@hono/cli": "^1.0.1",
     "cf": "^1.1.0",
-    "vite": "^8.4.4",
+    "vite": "npm:@voidzero-dev/vite-plus-core@^8.4.4000",
     "vite-plus": "^1.11.0"
   }
 }
