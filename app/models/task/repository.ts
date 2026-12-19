@@ -8,5 +8,5 @@ export const selectTask = async (db: D1Database, id: TaskId) => {
     .bind(id)
     .first();
 
-  return taskSchema.parse(row);
+  return row ? taskSchema.parse(row) : null;
 };
