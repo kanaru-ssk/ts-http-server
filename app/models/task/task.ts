@@ -4,19 +4,29 @@ export const taskIdSchema = z.uuid("INVALID_TASK_ID").brand("TaskId");
 
 export type TaskId = z.infer<typeof taskIdSchema>;
 
+export const taskNameSchema = z
+  .string("INVALID_TASK_NAME")
+  .min(1, "INVALID_TASK_NAME")
+  .max(255, "INVALID_TASK_NAME")
+  .brand("TaskName");
+
+export type TaskName = z.infer<typeof taskNameSchema>;
+
 export const TASK_STATUS = {
   TODO: "todo",
   DONE: "done",
 } as const;
 
-export const taskStatusSchema = z.enum(Object.values(TASK_STATUS)).brand("TaskStatus");
+export const taskStatusSchema = z
+  .enum(Object.values(TASK_STATUS), "INVALID_TASK_STATUS")
+  .brand("TaskStatus");
 
 export type TaskStatus = z.infer<typeof taskStatusSchema>;
 
 export const taskSchema = z
   .object({
     id: taskIdSchema,
-    name: z.string(),
+    name: taskNameSchema,
     status: taskStatusSchema,
     createdAt: z.int().min(0),
     updatedAt: z.int().min(0),

@@ -1,20 +1,75 @@
 import { HTTPException } from "hono/http-exception";
 import z from "zod";
-import { taskIdSchema, taskSchema } from "../../models/task/task.ts";
-import { selectTask } from "../../models/task/repository.ts";
+import {
+  TASK_STATUS,
+  taskIdSchema,
+  taskNameSchema,
+  taskSchema,
+  taskStatusSchema,
+} from "../../models/task/task.ts";
+import {
+  deleteTask,
+  insertTask,
+  selectTask,
+  selectTasks,
+  updateTask,
+} from "../../models/task/repository.ts";
 import { defineHandler } from "../../factory.ts";
 
-const paramSchema = z.object({ id: taskIdSchema });
+const taskResponseSchema = z.object({ task: taskSchema });
 
-const responseSchema = z.object({ task: taskSchema });
+const taskNotFound = () => new HTTPException(404, { message: "TASK_NOT_FOUND" });
 
 export const getTaskHandler = defineHandler({
-  json: paramSchema,
-  response: responseSchema,
+  json: z.object({ id: taskIdSchema }),
+  response: taskResponseSchema,
 })(async (c, { json }) => {
   const task = await selectTask(c.env.DB, json.id);
   if (!task) {
-    throw new HTTPException(404, { message: "TASK_NOT_FOUND" });
+    throw taskNotFound();
   }
   return { task };
+});
+
+export const listTasksHandler = defineHandler({
+  response: z.object({ tasks: z.array(taskSchema) }),
+})(async (c) => {
+  const tasks = await selectTasks(c.env.DB);
+  return { tasks };
+});
+
+export const createTaskHandler = defineHandler({
+  json: z.object({ name: taskNameSchema }),
+  response: taskResponseSchema,
+})(async (c, { json }) => {
+  const now = Date.now();
+  const task = taskSchema.parse({
+    id: crypto.randomUUID(),
+    name: json.name,
+    status: TASK_STATUS.TODO,
+    createdAt: now,
+    updatedAt: now,
+  });
+  await insertTask(c.env.DB, task);
+  return { task };
+});
+
+export const updateTaskHandler = defineHandler({
+  json: z.object({ id: taskIdSchema, name: taskNameSchema, status: taskStatusSchema }),
+  response: taskResponseSchema,
+})(async (c, { json }) => {
+  const task = await updateTask(c.env.DB, { ...json, updatedAt: Date.now() });
+  if (!task) {
+    throw taskNotFound();
+  }
+  return { task };
+});
+
+export const deleteTaskHandler = defineHandler({
+  json: z.object({ id: taskIdSchema }),
+})(async (c, { json }) => {
+  if (!(await deleteTask(c.env.DB, json.id))) {
+    throw taskNotFound();
+  }
+  return null;
 });
