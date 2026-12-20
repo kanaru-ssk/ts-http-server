@@ -1,27 +1,28 @@
 {
-	"name": "ts-http-server",
-	"type": "module",
-	"scripts": {
-		"dev": "wrangler dev",
-		"cf-typegen": "wrangler types --env-interface CloudflareBindings",
-		"lint": "biome check",
-		"format": "biome check --write --unsafe",
-		"deploy:stg": "wrangler deploy --minify --env stg",
-		"deploy:prod": "wrangler deploy --minify --env prod",
-		"migrate:list:local": "wrangler d1 migrations list local-db-ts-http-server --local",
-		"migrate:apply:local": "wrangler d1 migrations apply local-db-ts-http-server --local",
-		"migrate:list:stg": "wrangler d1 migrations list stg-db-ts-http-server --remote --env stg",
-		"migrate:apply:stg": "wrangler d1 migrations apply stg-db-ts-http-server --remote --env stg",
-		"migrate:list:prod": "wrangler d1 migrations list prod-db-ts-http-server --remote --env prod",
-		"migrate:apply:prod": "wrangler d1 migrations apply prod-db-ts-http-server --remote --env prod"
-	},
-	"dependencies": {
-		"@hono/zod-validator": "^0.8.0",
-		"hono": "^4.12.23",
-		"zod": "^4.4.3"
-	},
-	"devDependencies": {
-		"@biomejs/biome": "2.4.16",
-		"wrangler": "^4.97.0"
-	}
+  "name": "ts-http-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "cf dev",
+    "build": "cf build",
+    "deploy": "cf deploy",
+    "check": "cf workers types && vp check",
+    "fix": "cf workers types && vp check --fix",
+    "test": "cf workers types && vp test run",
+    "db:new": "cf d1 migrations create --dir db/migrations",
+    "db:migrate": "cf d1 migrations apply c020574a-5623-407b-be0c-cd192bab9545 --local --dir db/migrations",
+    "db:seed": "cf d1 migrations apply c020574a-5623-407b-be0c-cd192bab9545 --local --dir db/seeds --table d1_seeds"
+  },
+  "dependencies": {
+    "hono": "^5.0.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.1.1",
+    "@cloudflare/vitest-plugin": "^1.12.1",
+    "@hono/cli": "^1.0.1",
+    "cf": "^1.1.0",
+    "vite": "npm:@voidzero-dev/vite-plus-core@^8.4.4000",
+    "vite-plus": "^1.11.0"
+  }
 }

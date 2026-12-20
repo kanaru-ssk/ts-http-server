@@ -2,19 +2,21 @@
 
 TypeScript で HTTP サーバーを実装するサンプルリポジトリ。
 
-## 起動方法
+## 開発環境の準備
 
-```sh
-npm i
+```
+npm run db:migrate
+npm run db:seed
 npm run dev
 ```
 
-## 動作確認コマンド
-
-```sh
-curl -X GET "localhost:8787/core/v1/task/get?id=id_01"
-curl -X GET localhost:8787/core/v1/task/listAll
-curl -X POST localhost:8787/core/v1/task/create -H "Content-Type: application/json" -d '{ "title": "title_01" }'
-curl -X POST localhost:8787/core/v1/task/update -H "Content-Type: application/json" -d '{ "id": "id_01", "title": "title_updated", "status": "DONE" }'
-curl -X POST localhost:8787/core/v1/task/delete -H "Content-Type: application/json" -d '{ "id": "id_01" }'
 ```
+curl -X POST localhost:5173/api/v1/task/get -H 'Content-Type: application/json' -d '{"id":"00000000-0000-0000-0000-000000000000"}'
+```
+
+## ユーザーの追加
+
+ログインできるのは、次の両方を満たすユーザーだけ。
+
+1. Cloudflare Access のポリシーで、メールアドレスが許可されている
+2. `users` テーブルに、同じメールアドレスが小文字で登録されている

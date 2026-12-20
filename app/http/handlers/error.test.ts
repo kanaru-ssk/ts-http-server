@@ -1,0 +1,60 @@
+import { applyD1Migrations, type D1Migration } from "cloudflare:test";
+import { env } from "cloudflare:workers";
+import { beforeAll, describe, expect, test } from "vite-plus/test";
+import app from "../../index.ts";
+import { createAccessContext } from "../../test/access.ts";
+import { insertUser } from "../../test/user.ts";
+
+/** vitest.config.ts で追加しているバインディング */
+const testEnv = env as typeof env & { TEST_MIGRATIONS: D1Migration[] };
+
+const USER = { id: "00000000-0000-4000-8000-0000000000a1", email: "user@example.com" };
+
+beforeAll(async () => {
+  await applyD1Migrations(env.DB, testEnv.TEST_MIGRATIONS);
+  await insertUser(USER);
+});
+
+describe("エラー応答", () => {
+  const post = async (body: string, contentType = "application/json") =>
+    app.request(
+      "/api/v1/task/get",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": contentType,
+        },
+        body,
+      },
+      env,
+      createAccessContext({ email: USER.email }),
+    );
+
+  test("JSON の構文エラーなら 400 と INVALID_REQUEST を返す", async () => {
+    const res = await post("{");
+
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "INVALID_REQUEST" });
+  });
+
+  test("本文がオブジェクトでなければ 400 と INVALID_REQUEST を返す", async () => {
+    const res = await post("null");
+
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "INVALID_REQUEST" });
+  });
+
+  test("CSRF と判定されれば 403 と FORBIDDEN を返す", async () => {
+    const res = await post("id=1", "application/x-www-form-urlencoded");
+
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: "FORBIDDEN" });
+  });
+
+  test("未定義のルートなら 404 と NOT_FOUND を返す", async () => {
+    const res = await app.request("/unknown", {}, env, createAccessContext({ email: USER.email }));
+
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({ error: "NOT_FOUND" });
+  });
+});

@@ -1,0 +1,46 @@
+import type { ErrorHandler } from "hono";
+import { HTTPException } from "hono/http-exception";
+import z from "zod";
+
+const validationCauseSchema = z.object({
+  issues: z.array(z.object({ issues: z.array(z.object({ message: z.string() })) })),
+});
+
+const ERROR_CODE = /^[A-Z][A-Z0-9_]*$/;
+
+/** Hono や zod の既定メッセージなど、エラーコードでないものはステータスに応じたコードにする */
+const toErrorCode = (message: string, status: number) => {
+  if (ERROR_CODE.test(message)) {
+    return message;
+  }
+  switch (status) {
+    case 400:
+      return "INVALID_REQUEST";
+    case 403:
+      return "FORBIDDEN";
+    default:
+      return `HTTP_${status}`;
+  }
+};
+
+const getErrorCode = (err: HTTPException) => {
+  if (err.status >= 500) {
+    return "INTERNAL_SERVER_ERROR";
+  }
+  const cause = validationCauseSchema.safeParse(err.cause);
+  const message = cause.data?.issues[0]?.issues[0]?.message ?? err.message;
+  return toErrorCode(message, err.status);
+};
+
+export const errorHandler: ErrorHandler = (err, c) => {
+  if (err instanceof HTTPException) {
+    if (err.status >= 500) {
+      console.error(err);
+    } else {
+      console.warn(err);
+    }
+    return c.json({ error: getErrorCode(err) }, err.status);
+  }
+  console.error(err);
+  return c.json({ error: "INTERNAL_SERVER_ERROR" }, 500);
+};
