@@ -16,10 +16,15 @@ curl -X POST localhost:5173/api/v1/task/get -H 'Content-Type: application/json' 
 
 ## ユーザーの追加
 
-ログインできるのは、次の両方を満たすユーザーだけ。
+ログインできるかどうかは、Cloudflare Access のポリシーだけで決まる。
+API はリクエストごとに `users` テーブルを参照せず、Access の `user_uuid` をそのまま `userId` として使う。
 
-1. Cloudflare Access のポリシーで許可されている
-2. `users` テーブルに、Access の `user_uuid` を `id` として登録されている
+ユーザーを追加するときは、管理者が次の両方を行う。
+
+1. Cloudflare Access のポリシーで、ユーザーを許可する
+2. `users` テーブルに、Access の `user_uuid` を `id` として登録する
+
+`tasks.user_id` は `users.id` を外部キーで参照している。そのため、`users` に登録していないユーザーが task を作ろうとすると、外部キー制約に違反してエラー（500）になる。
 
 `user_uuid` は、ユーザーが一度 Access でログインした後に、Zero Trust ダッシュボードのユーザー一覧で確認できる。
 開発サーバーでは、`cloudflare.config.ts` の `access.dev` の `user_uuid` が使われ、`npm run db:seed` で同じ id のユーザーが登録される。
