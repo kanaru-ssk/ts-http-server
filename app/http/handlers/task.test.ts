@@ -17,17 +17,18 @@ const OTHER_USER = { id: "00000000-0000-4000-8000-0000000000a2", email: "other@e
 
 const TASK = {
   id: TASK_ID,
+  userId: USER.id,
   name: "牛乳を買う",
   status: "todo",
   createdAt: 1000,
   updatedAt: 2000,
 };
 
-const insert = (task: typeof TASK, user = USER) =>
+const insert = (task: typeof TASK) =>
   env.DB.prepare(
     "INSERT INTO tasks (id, user_id, name, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
   )
-    .bind(task.id, user.id, task.name, task.status, task.createdAt, task.updatedAt)
+    .bind(task.id, task.userId, task.name, task.status, task.createdAt, task.updatedAt)
     .run();
 
 const post = async (path: string, body: unknown = {}, user = USER) =>
@@ -108,7 +109,7 @@ describe("POST /api/v1/task/create", () => {
 
     expect(res.status).toBe(200);
     const { task } = await res.json<{ task: typeof TASK }>();
-    expect(task).toMatchObject({ name: "卵を買う", status: "todo" });
+    expect(task).toMatchObject({ userId: USER.id, name: "卵を買う", status: "todo" });
     expect(task.createdAt).toBeGreaterThanOrEqual(before);
     expect(task.updatedAt).toBe(task.createdAt);
     expect(await (await getTask(task.id)).json()).toEqual({ task });
@@ -223,8 +224,8 @@ describe("他のユーザーの task", () => {
   });
 
   test("list に含まれない", async () => {
-    const othersTask = { ...TASK, id: NEWER_TASK_ID };
-    await insert(othersTask, OTHER_USER);
+    const othersTask = { ...TASK, id: NEWER_TASK_ID, userId: OTHER_USER.id };
+    await insert(othersTask);
 
     expect(await (await post("/api/v1/task/list")).json()).toEqual({ tasks: [TASK] });
     expect(await (await post("/api/v1/task/list", {}, OTHER_USER)).json()).toEqual({

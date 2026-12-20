@@ -2,9 +2,10 @@ import type { UnixTimestampMs } from "../timestamp/timestamp.ts";
 import type { UserId } from "../user/user.ts";
 import { taskSchema, type Task, type TaskId, type TaskName, type TaskStatus } from "./task.ts";
 
-// どの関数も userId のユーザーの task だけを対象にする。
+// 取得・更新・削除は、userId のユーザーの task だけを対象にする。
 
-const TASK_COLUMNS = "id, name, status, created_at AS createdAt, updated_at AS updatedAt";
+const TASK_COLUMNS =
+  "id, user_id AS userId, name, status, created_at AS createdAt, updated_at AS updatedAt";
 
 export const selectTask = async (db: D1Database, userId: UserId, id: TaskId) => {
   const row = await db
@@ -25,12 +26,12 @@ export const selectTasks = async (db: D1Database, userId: UserId) => {
   return results.map((row) => taskSchema.parse(row));
 };
 
-export const insertTask = async (db: D1Database, userId: UserId, task: Task) => {
+export const insertTask = async (db: D1Database, task: Task) => {
   await db
     .prepare(
       "INSERT INTO tasks (id, user_id, name, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)",
     )
-    .bind(task.id, userId, task.name, task.status, task.createdAt, task.updatedAt)
+    .bind(task.id, task.userId, task.name, task.status, task.createdAt, task.updatedAt)
     .run();
 };
 

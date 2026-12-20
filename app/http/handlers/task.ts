@@ -43,8 +43,8 @@ export const createTaskHandler = defineAuthedHandler({
   json: z.object({ name: taskNameSchema }),
   response: taskResponseSchema,
 })(async (c, { json }) => {
-  const task = newTask(json.name, now());
-  await insertTask(c.env.DB, c.var.user.id, task);
+  const task = newTask(c.var.user.id, json.name, now());
+  await insertTask(c.env.DB, task);
   return { task };
 });
 
