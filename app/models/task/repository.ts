@@ -1,3 +1,4 @@
+import type { UnixTimestampMs } from "../timestamp/timestamp.ts";
 import type { UserId } from "../user/user.ts";
 import { taskSchema, type Task, type TaskId, type TaskName, type TaskStatus } from "./task.ts";
 
@@ -37,7 +38,7 @@ export const insertTask = async (db: D1Database, userId: UserId, task: Task) => 
 export const updateTask = async (
   db: D1Database,
   userId: UserId,
-  task: { id: TaskId; name: TaskName; status: TaskStatus; updatedAt: number },
+  task: { id: TaskId; name: TaskName; status: TaskStatus; updatedAt: UnixTimestampMs },
 ) => {
   const row = await db
     .prepare(

@@ -1,7 +1,7 @@
 import { HTTPException } from "hono/http-exception";
 import z from "zod";
 import {
-  TASK_STATUS,
+  newTask,
   taskIdSchema,
   taskNameSchema,
   taskSchema,
@@ -14,6 +14,7 @@ import {
   selectTasks,
   updateTask,
 } from "../../models/task/repository.ts";
+import { now } from "../../models/timestamp/timestamp.ts";
 import { defineAuthedHandler } from "../../factory.ts";
 
 const taskResponseSchema = z.object({ task: taskSchema });
@@ -42,14 +43,7 @@ export const createTaskHandler = defineAuthedHandler({
   json: z.object({ name: taskNameSchema }),
   response: taskResponseSchema,
 })(async (c, { json }) => {
-  const now = Date.now();
-  const task = taskSchema.parse({
-    id: crypto.randomUUID(),
-    name: json.name,
-    status: TASK_STATUS.TODO,
-    createdAt: now,
-    updatedAt: now,
-  });
+  const task = newTask(json.name, now());
   await insertTask(c.env.DB, c.var.user.id, task);
   return { task };
 });
@@ -58,7 +52,7 @@ export const updateTaskHandler = defineAuthedHandler({
   json: z.object({ id: taskIdSchema, name: taskNameSchema, status: taskStatusSchema }),
   response: taskResponseSchema,
 })(async (c, { json }) => {
-  const task = await updateTask(c.env.DB, c.var.user.id, { ...json, updatedAt: Date.now() });
+  const task = await updateTask(c.env.DB, c.var.user.id, { ...json, updatedAt: now() });
   if (!task) {
     throw taskNotFound();
   }
