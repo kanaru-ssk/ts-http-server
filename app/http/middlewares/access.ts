@@ -1,6 +1,6 @@
 import { HTTPException } from "hono/http-exception";
 import z from "zod";
-import { createMiddleware } from "../../factory.ts";
+import { createAuthedMiddleware } from "../../factory.ts";
 import { selectUserByEmail } from "../../models/user/repository.ts";
 import { emailSchema } from "../../models/email/email.ts";
 
@@ -13,7 +13,7 @@ const identitySchema = z.object({ email: emailSchema });
  * ctx.access は、Access が認証したリクエストにだけ Workers のランタイムが設定する。
  * 開発サーバーでは cloudflare.config.ts の access.dev の値が入る。
  */
-export const accessMiddleware = createMiddleware(async (c, next) => {
+export const accessMiddleware = createAuthedMiddleware(async (c, next) => {
   const identity = identitySchema.safeParse(await c.executionCtx.access?.getIdentity());
   if (!identity.success) {
     throw new HTTPException(401, { message: "UNAUTHORIZED", cause: identity.error });

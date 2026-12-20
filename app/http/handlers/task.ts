@@ -14,13 +14,13 @@ import {
   selectTasks,
   updateTask,
 } from "../../models/task/repository.ts";
-import { defineHandler } from "../../factory.ts";
+import { defineAuthedHandler } from "../../factory.ts";
 
 const taskResponseSchema = z.object({ task: taskSchema });
 
 const taskNotFound = () => new HTTPException(404, { message: "TASK_NOT_FOUND" });
 
-export const getTaskHandler = defineHandler({
+export const getTaskHandler = defineAuthedHandler({
   json: z.object({ id: taskIdSchema }),
   response: taskResponseSchema,
 })(async (c, { json }) => {
@@ -31,14 +31,14 @@ export const getTaskHandler = defineHandler({
   return { task };
 });
 
-export const listTasksHandler = defineHandler({
+export const listTasksHandler = defineAuthedHandler({
   response: z.object({ tasks: z.array(taskSchema) }),
 })(async (c) => {
   const tasks = await selectTasks(c.env.DB, c.var.user.id);
   return { tasks };
 });
 
-export const createTaskHandler = defineHandler({
+export const createTaskHandler = defineAuthedHandler({
   json: z.object({ name: taskNameSchema }),
   response: taskResponseSchema,
 })(async (c, { json }) => {
@@ -54,7 +54,7 @@ export const createTaskHandler = defineHandler({
   return { task };
 });
 
-export const updateTaskHandler = defineHandler({
+export const updateTaskHandler = defineAuthedHandler({
   json: z.object({ id: taskIdSchema, name: taskNameSchema, status: taskStatusSchema }),
   response: taskResponseSchema,
 })(async (c, { json }) => {
@@ -65,7 +65,7 @@ export const updateTaskHandler = defineHandler({
   return { task };
 });
 
-export const deleteTaskHandler = defineHandler({
+export const deleteTaskHandler = defineAuthedHandler({
   json: z.object({ id: taskIdSchema }),
 })(async (c, { json }) => {
   if (!(await deleteTask(c.env.DB, c.var.user.id, json.id))) {
