@@ -6,7 +6,7 @@ import {
   listTasksHandler,
   updateTaskHandler,
 } from "./http/handlers/task.ts";
-import { errorHandler } from "./http/error-handler.ts";
+import { errorHandler } from "./http/handlers/error-handler.ts";
 import { healthHandler } from "./http/handlers/health.ts";
 import { HTTPException } from "hono/http-exception";
 import type { AppEnv, AuthedEnv } from "./http/factory.ts";
