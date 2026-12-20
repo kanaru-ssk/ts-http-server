@@ -192,13 +192,13 @@ describe("POST /api/v1/task/update", () => {
 });
 
 describe("POST /api/v1/task/delete", () => {
-  test("指定した task だけを削除し 204 を返す", async () => {
+  test("指定した task だけを削除し 200 と空のオブジェクトを返す", async () => {
     await insert({ ...TASK, id: NEWER_TASK_ID });
 
     const res = await post("/api/v1/task/delete", { id: TASK_ID });
 
-    expect(res.status).toBe(204);
-    expect(await res.text()).toBe("");
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({});
     expect((await getTask(TASK_ID)).status).toBe(404);
     expect((await getTask(NEWER_TASK_ID)).status).toBe(200);
   });
