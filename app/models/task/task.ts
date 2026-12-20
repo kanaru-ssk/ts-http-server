@@ -1,5 +1,5 @@
 import z from "zod";
-import { unixTimestampMsSchema, type UnixTimestampMs } from "../timestamp/timestamp";
+import { now, unixTimestampMsSchema } from "../timestamp/timestamp";
 import { userIdSchema, type UserId } from "../user/user.ts";
 
 export const taskIdSchema = z.uuid("INVALID_TASK_ID").brand("TaskId");
@@ -39,12 +39,14 @@ export const taskSchema = z
 export type Task = z.infer<typeof taskSchema>;
 
 /** 新しい task を作る。DB には保存しない。 */
-export const newTask = (userId: UserId, name: TaskName, now: UnixTimestampMs): Task =>
-  taskSchema.parse({
+export const newTask = (userId: UserId, name: TaskName): Task => {
+  const createdAt = now();
+  return taskSchema.parse({
     id: crypto.randomUUID(),
     userId,
     name,
     status: TASK_STATUS.TODO,
-    createdAt: now,
-    updatedAt: now,
+    createdAt,
+    updatedAt: createdAt,
   });
+};
