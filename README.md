@@ -11,13 +11,32 @@ app/
     factory.ts      HTTP 層の Env の型と、ハンドラ・middleware を作る関数
     handlers/       Hono が Context を渡して呼び、レスポンスを返すハンドラ（ルート、エラー）
     middleware/     middleware
-  models/<entity>/  ドメインのモデル、エラーコード、D1 へのアクセス
+  models/<entity>/  エンティティごとのモデル（下記）
   testing/          テスト用のヘルパー
 db/
   migrations/       マイグレーション
   seeds/            開発用の初期データ
   schema.sql        すべてのマイグレーションを適用した後のスキーマ
 ```
+
+### models
+
+`models/<entity>/` には、エンティティのモデルと、そのエンティティに関する外部とのやり取りを置く。
+D1 や外部 API を interface で隠さず、Hono や D1 の公式ドキュメントの書き方をそのまま使う。
+その代わり、何と通信するかでファイルを分ける。
+
+```
+models/task/
+  task.ts           スキーマ、型、ドメインのルール（newTask など）。外部と通信しない
+  error.ts          エラーコード
+  repository.ts     D1 とのやり取り
+  <service>.ts      外部 API とのやり取り（例: slack.ts）
+```
+
+- `<entity>.ts` は外部と通信しない。DB や外部 API なしでテストできる状態を保つ。
+- 外部 API のファイルは、`client.ts` のような汎用的な名前ではなく、相手の名前にする。
+- D1 や外部 API から受け取った値は、スキーマで parse してからモデルの型で返す。
+- 複数のエンティティにまたがる外部 API は、`models/<service>/` として独立させる。
 
 ## 開発環境の準備
 
