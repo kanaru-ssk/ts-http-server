@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 import { expect, test } from "vite-plus/test";
-import app from "../../index.ts";
+import app from "../app.ts";
 import { createAccessContext } from "../../testing/access-context.ts";
 
 test("GET /health は認証なしで 200 を返す", async () => {
