@@ -2,6 +2,23 @@
 
 TypeScript で HTTP サーバーを実装するサンプルリポジトリ。
 
+## ディレクトリ構成
+
+```
+app/
+  index.ts          ルーティング
+  http/
+    factory.ts      HTTP 層の Env の型と、ハンドラ・middleware を作る関数
+    handlers/       Hono が Context を渡して呼び、レスポンスを返すハンドラ（ルート、エラー）
+    middleware/     middleware
+  models/<entity>/  ドメインのモデル、エラーコード、D1 へのアクセス
+  testing/          テスト用のヘルパー
+db/
+  migrations/       マイグレーション
+  seeds/            開発用の初期データ
+  schema.sql        すべてのマイグレーションを適用した後のスキーマ
+```
+
 ## 開発環境の準備
 
 ```

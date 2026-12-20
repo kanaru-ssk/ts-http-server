@@ -16,7 +16,7 @@ import {
 } from "../../models/task/repository.ts";
 import { TASK_ERROR } from "../../models/task/error.ts";
 import { now } from "../../models/timestamp/timestamp.ts";
-import { defineAuthedHandler } from "../../factory.ts";
+import { defineAuthedHandler } from "../factory.ts";
 
 const taskResponseSchema = z.object({ task: taskSchema });
 

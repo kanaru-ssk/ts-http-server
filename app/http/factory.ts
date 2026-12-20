@@ -1,5 +1,5 @@
 import { createFactory } from "hono/factory";
-import type { UserId } from "./models/user/user.ts";
+import type { UserId } from "../models/user/user.ts";
 
 /** 認証を必要としないルートの Env */
 export type AppEnv = { Bindings: Env };

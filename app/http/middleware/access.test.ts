@@ -1,9 +1,9 @@
 import { env } from "cloudflare:workers";
 import { Hono } from "hono";
 import { describe, expect, test } from "vite-plus/test";
-import type { AuthedEnv } from "../../factory.ts";
-import { errorHandler } from "../handlers/error.ts";
-import { createAccessContext } from "../../test/access.ts";
+import type { AuthedEnv } from "../factory.ts";
+import { errorHandler } from "../handlers/error-handler.ts";
+import { createAccessContext } from "../../testing/access-context.ts";
 import { accessMiddleware } from "./access.ts";
 
 const USER_ID = "00000000-0000-4000-8000-0000000000a1";
