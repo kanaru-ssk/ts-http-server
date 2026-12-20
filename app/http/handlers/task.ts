@@ -61,9 +61,10 @@ export const updateTaskHandler = defineAuthedHandler({
 
 export const deleteTaskHandler = defineAuthedHandler({
   json: z.object({ id: taskIdSchema }),
+  response: z.object({}),
 })(async (c, { json }) => {
   if (!(await deleteTask(c.env.DB, c.var.user.id, json.id))) {
     throw taskNotFound();
   }
-  return null;
+  return {};
 });
