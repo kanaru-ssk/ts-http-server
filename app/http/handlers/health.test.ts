@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import { expect, test } from "vite-plus/test";
 import app from "../../index.ts";
-import { createAccessContext } from "../../test/access.ts";
+import { createAccessContext } from "../../testing/access-context.ts";
 
 test("GET /health は認証なしで 200 を返す", async () => {
   const res = await app.request("/health", {}, env, createAccessContext());

@@ -2,8 +2,8 @@ import { applyD1Migrations, type D1Migration } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { beforeAll, beforeEach, describe, expect, test } from "vite-plus/test";
 import app from "../../index.ts";
-import { createAccessContext } from "../../test/access.ts";
-import { insertUser } from "../../test/user.ts";
+import { createAccessContext } from "../../testing/access-context.ts";
+import { insertUser } from "../../testing/user.ts";
 
 /** vitest.config.ts で追加しているバインディング */
 const testEnv = env as typeof env & { TEST_MIGRATIONS: D1Migration[] };

@@ -1,6 +1,6 @@
 import { HTTPException } from "hono/http-exception";
 import z from "zod";
-import { createAuthedMiddleware } from "../../factory.ts";
+import { createAuthedMiddleware } from "../factory.ts";
 import { userIdSchema } from "../../models/user/user.ts";
 
 const identitySchema = z.object({ user_uuid: userIdSchema });

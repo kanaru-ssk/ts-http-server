@@ -6,12 +6,12 @@ import {
   listTasksHandler,
   updateTaskHandler,
 } from "./http/handlers/task.ts";
-import { errorHandler } from "./http/handlers/error.ts";
+import { errorHandler } from "./http/error-handler.ts";
 import { healthHandler } from "./http/handlers/health.ts";
 import { HTTPException } from "hono/http-exception";
-import type { AppEnv, AuthedEnv } from "./factory.ts";
+import type { AppEnv, AuthedEnv } from "./http/factory.ts";
 import { csrf } from "hono/csrf";
-import { accessMiddleware } from "./http/middlewares/access.ts";
+import { accessMiddleware } from "./http/middleware/access.ts";
 
 const app = new Hono<AppEnv>();
 
