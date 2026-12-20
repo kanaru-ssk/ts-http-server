@@ -1,13 +1,34 @@
-import { describe, expect, test } from "vite-plus/test";
+import { applyD1Migrations, type D1Migration } from "cloudflare:test";
+import { env } from "cloudflare:workers";
+import { beforeAll, describe, expect, test } from "vite-plus/test";
 import app from "../../index.ts";
+import { createAccessContext } from "../../test/access.ts";
+import { insertUser } from "../../test/user.ts";
+
+/** vitest.config.ts で追加しているバインディング */
+const testEnv = env as typeof env & { TEST_MIGRATIONS: D1Migration[] };
+
+const USER = { id: "00000000-0000-4000-8000-0000000000a1", email: "user@example.com" };
+
+beforeAll(async () => {
+  await applyD1Migrations(env.DB, testEnv.TEST_MIGRATIONS);
+  await insertUser(USER);
+});
 
 describe("エラー応答", () => {
-  const post = (body: string, contentType = "application/json") =>
-    app.request("/api/v1/task/get", {
-      method: "POST",
-      headers: { "Content-Type": contentType },
-      body,
-    });
+  const post = async (body: string, contentType = "application/json") =>
+    app.request(
+      "/api/v1/task/get",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": contentType,
+        },
+        body,
+      },
+      env,
+      createAccessContext({ email: USER.email }),
+    );
 
   test("JSON の構文エラーなら 400 と INVALID_REQUEST を返す", async () => {
     const res = await post("{");
@@ -31,7 +52,7 @@ describe("エラー応答", () => {
   });
 
   test("未定義のルートなら 404 と NOT_FOUND を返す", async () => {
-    const res = await app.request("/unknown");
+    const res = await app.request("/unknown", {}, env, createAccessContext({ email: USER.email }));
 
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({ error: "NOT_FOUND" });

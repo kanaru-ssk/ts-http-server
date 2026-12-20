@@ -24,7 +24,7 @@ export const getTaskHandler = defineHandler({
   json: z.object({ id: taskIdSchema }),
   response: taskResponseSchema,
 })(async (c, { json }) => {
-  const task = await selectTask(c.env.DB, json.id);
+  const task = await selectTask(c.env.DB, c.var.user.id, json.id);
   if (!task) {
     throw taskNotFound();
   }
@@ -34,7 +34,7 @@ export const getTaskHandler = defineHandler({
 export const listTasksHandler = defineHandler({
   response: z.object({ tasks: z.array(taskSchema) }),
 })(async (c) => {
-  const tasks = await selectTasks(c.env.DB);
+  const tasks = await selectTasks(c.env.DB, c.var.user.id);
   return { tasks };
 });
 
@@ -50,7 +50,7 @@ export const createTaskHandler = defineHandler({
     createdAt: now,
     updatedAt: now,
   });
-  await insertTask(c.env.DB, task);
+  await insertTask(c.env.DB, c.var.user.id, task);
   return { task };
 });
 
@@ -58,7 +58,7 @@ export const updateTaskHandler = defineHandler({
   json: z.object({ id: taskIdSchema, name: taskNameSchema, status: taskStatusSchema }),
   response: taskResponseSchema,
 })(async (c, { json }) => {
-  const task = await updateTask(c.env.DB, { ...json, updatedAt: Date.now() });
+  const task = await updateTask(c.env.DB, c.var.user.id, { ...json, updatedAt: Date.now() });
   if (!task) {
     throw taskNotFound();
   }
@@ -68,7 +68,7 @@ export const updateTaskHandler = defineHandler({
 export const deleteTaskHandler = defineHandler({
   json: z.object({ id: taskIdSchema }),
 })(async (c, { json }) => {
-  if (!(await deleteTask(c.env.DB, json.id))) {
+  if (!(await deleteTask(c.env.DB, c.var.user.id, json.id))) {
     throw taskNotFound();
   }
   return null;

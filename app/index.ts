@@ -10,10 +10,12 @@ import { errorHandler } from "./http/handlers/error.ts";
 import { HTTPException } from "hono/http-exception";
 import type { AppEnv } from "./factory.ts";
 import { csrf } from "hono/csrf";
+import { accessMiddleware } from "./http/middlewares/access.ts";
 
 const app = new Hono<AppEnv>();
 
 app.use(csrf());
+app.use(accessMiddleware);
 
 app.post("/api/v1/task/get", getTaskHandler);
 app.post("/api/v1/task/list", listTasksHandler);

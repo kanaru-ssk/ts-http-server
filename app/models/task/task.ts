@@ -1,4 +1,5 @@
 import z from "zod";
+import { unixTimestampMsSchema } from "../timestamp/timestamp";
 
 export const taskIdSchema = z.uuid("INVALID_TASK_ID").brand("TaskId");
 
@@ -28,8 +29,8 @@ export const taskSchema = z
     id: taskIdSchema,
     name: taskNameSchema,
     status: taskStatusSchema,
-    createdAt: z.int().min(0),
-    updatedAt: z.int().min(0),
+    createdAt: unixTimestampMsSchema,
+    updatedAt: unixTimestampMsSchema,
   })
   .brand("Task");
 

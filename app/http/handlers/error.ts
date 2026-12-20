@@ -33,9 +33,14 @@ const getErrorCode = (err: HTTPException) => {
 };
 
 export const errorHandler: ErrorHandler = (err, c) => {
-  console.error(err);
   if (err instanceof HTTPException) {
+    if (err.status >= 500) {
+      console.error(err);
+    } else {
+      console.warn(err);
+    }
     return c.json({ error: getErrorCode(err) }, err.status);
   }
+  console.error(err);
   return c.json({ error: "INTERNAL_SERVER_ERROR" }, 500);
 };
