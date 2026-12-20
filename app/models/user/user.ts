@@ -1,7 +1,7 @@
 import z from "zod";
-import { unixTimestampMsSchema } from "../timestamp/timestamp";
-import { emailSchema } from "../email/email";
+import { unixTimestampMsSchema } from "../timestamp/timestamp.ts";
 
+/** Cloudflare Access の user_uuid をそのまま使う。 */
 export const userIdSchema = z.uuid("INVALID_USER_ID").brand("UserId");
 
 export type UserId = z.infer<typeof userIdSchema>;
@@ -9,7 +9,6 @@ export type UserId = z.infer<typeof userIdSchema>;
 export const userSchema = z
   .object({
     id: userIdSchema,
-    email: emailSchema,
     name: z.string(),
     createdAt: unixTimestampMsSchema,
     updatedAt: unixTimestampMsSchema,

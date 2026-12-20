@@ -18,5 +18,8 @@ curl -X POST localhost:5173/api/v1/task/get -H 'Content-Type: application/json' 
 
 ログインできるのは、次の両方を満たすユーザーだけ。
 
-1. Cloudflare Access のポリシーで、メールアドレスが許可されている
-2. `users` テーブルに、同じメールアドレスが小文字で登録されている
+1. Cloudflare Access のポリシーで許可されている
+2. `users` テーブルに、Access の `user_uuid` を `id` として登録されている
+
+`user_uuid` は、ユーザーが一度 Access でログインした後に、Zero Trust ダッシュボードのユーザー一覧で確認できる。
+開発サーバーでは、`cloudflare.config.ts` の `access.dev` の `user_uuid` が使われ、`npm run db:seed` で同じ id のユーザーが登録される。

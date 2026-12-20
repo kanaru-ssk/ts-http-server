@@ -8,7 +8,7 @@ import { insertUser } from "../../test/user.ts";
 /** vitest.config.ts で追加しているバインディング */
 const testEnv = env as typeof env & { TEST_MIGRATIONS: D1Migration[] };
 
-const USER = { id: "00000000-0000-4000-8000-0000000000a1", email: "user@example.com" };
+const USER = { id: "00000000-0000-4000-8000-0000000000a1" };
 
 beforeAll(async () => {
   await applyD1Migrations(env.DB, testEnv.TEST_MIGRATIONS);
@@ -27,7 +27,7 @@ describe("エラー応答", () => {
         body,
       },
       env,
-      createAccessContext({ email: USER.email }),
+      createAccessContext({ user_uuid: USER.id }),
     );
 
   test("JSON の構文エラーなら 400 と INVALID_REQUEST を返す", async () => {
@@ -52,7 +52,7 @@ describe("エラー応答", () => {
   });
 
   test("未定義のルートなら 404 と NOT_FOUND を返す", async () => {
-    const res = await app.request("/unknown", {}, env, createAccessContext({ email: USER.email }));
+    const res = await app.request("/unknown", {}, env, createAccessContext({ user_uuid: USER.id }));
 
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({ error: "NOT_FOUND" });
