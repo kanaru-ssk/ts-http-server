@@ -7,7 +7,10 @@ export default defineConfig({
     compatibilityDate: "2026-12-10",
     entrypoint,
     access: {
-      dev: { aud: "ts-http-server-dev", identity: { email: "dev@example.com" } },
+      dev: {
+        aud: "ts-http-server-dev",
+        identity: { user_uuid: "00000000-0000-4000-8000-000000000001", email: "dev@example.com" },
+      },
     },
     env: {
       DB: bindings.d1({

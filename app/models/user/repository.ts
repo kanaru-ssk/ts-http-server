@@ -1,11 +1,11 @@
-import { userSchema } from "./user.ts";
+import { userSchema, type UserId } from "./user.ts";
 
-export const selectUserByEmail = async (db: D1Database, email: string) => {
+export const selectUser = async (db: D1Database, id: UserId) => {
   const row = await db
     .prepare(
-      "SELECT id, email, name, created_at AS createdAt, updated_at AS updatedAt FROM users WHERE email = ?",
+      "SELECT id, name, created_at AS createdAt, updated_at AS updatedAt FROM users WHERE id = ?",
     )
-    .bind(email)
+    .bind(id)
     .first();
 
   return row ? userSchema.parse(row) : null;

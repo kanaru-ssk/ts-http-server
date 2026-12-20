@@ -12,8 +12,8 @@ const TASK_ID = "00000000-0000-4000-8000-000000000001";
 const UNKNOWN_TASK_ID = "00000000-0000-4000-8000-000000000002";
 const NEWER_TASK_ID = "00000000-0000-4000-8000-000000000003";
 
-const USER = { id: "00000000-0000-4000-8000-0000000000a1", email: "user@example.com" };
-const OTHER_USER = { id: "00000000-0000-4000-8000-0000000000a2", email: "other@example.com" };
+const USER = { id: "00000000-0000-4000-8000-0000000000a1" };
+const OTHER_USER = { id: "00000000-0000-4000-8000-0000000000a2" };
 
 const TASK = {
   id: TASK_ID,
@@ -42,7 +42,7 @@ const post = async (path: string, body: unknown = {}, user = USER) =>
       body: JSON.stringify(body),
     },
     env,
-    createAccessContext({ email: user.email }),
+    createAccessContext({ user_uuid: user.id }),
   );
 
 const getTask = (id: string, user = USER) => post("/api/v1/task/get", { id }, user);

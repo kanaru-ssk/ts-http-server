@@ -8,7 +8,7 @@ import { insertUser } from "../../test/user.ts";
 /** vitest.config.ts で追加しているバインディング */
 const testEnv = env as typeof env & { TEST_MIGRATIONS: D1Migration[] };
 
-const EMAIL = "user@example.com";
+const USER_ID = "00000000-0000-4000-8000-0000000000a1";
 
 const listTasks = async (identity?: CloudflareAccessIdentity) =>
   app.request(
@@ -26,18 +26,24 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await env.DB.prepare("DELETE FROM users").run();
-  await insertUser({ id: "00000000-0000-4000-8000-0000000000a1", email: EMAIL });
+  await insertUser({ id: USER_ID });
 });
 
 describe("Cloudflare Access の認証", () => {
-  test.for([EMAIL, "User@Example.com"])("登録済みの %s なら 200 を返す", async (email) => {
-    const res = await listTasks({ email });
+  test("登録済みの user_uuid なら 200 を返す", async () => {
+    const res = await listTasks({ user_uuid: USER_ID, email: "user@example.com" });
 
     expect(res.status).toBe(200);
   });
 
-  test("未登録のユーザーなら 403 と USER_NOT_REGISTERED を返し、登録しない", async () => {
-    const res = await listTasks({ email: "unknown@example.com" });
+  test("メールアドレスが変わっても、user_uuid が同じなら 200 を返す", async () => {
+    const res = await listTasks({ user_uuid: USER_ID, email: "renamed@example.com" });
+
+    expect(res.status).toBe(200);
+  });
+
+  test("未登録の user_uuid なら 403 と USER_NOT_REGISTERED を返し、登録しない", async () => {
+    const res = await listTasks({ user_uuid: "00000000-0000-4000-8000-0000000000ff" });
 
     expect(res.status).toBe(403);
     expect(await res.json()).toEqual({ error: "USER_NOT_REGISTERED" });
@@ -46,8 +52,8 @@ describe("Cloudflare Access の認証", () => {
 
   test.for<[string, CloudflareAccessIdentity | undefined]>([
     ["Access で認証されていない", undefined],
-    ["email がない", {}],
-    ["email の形式が不正", { email: "invalid" }],
+    ["user_uuid がない", { email: "user@example.com" }],
+    ["user_uuid の形式が不正", { user_uuid: "invalid" }],
   ])("%sなら 401 と UNAUTHORIZED を返す", async ([, identity]) => {
     const res = await listTasks(identity);
 
