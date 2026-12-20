@@ -1,7 +1,7 @@
 import { applyD1Migrations, type D1Migration } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { beforeAll, describe, expect, test } from "vite-plus/test";
-import app from "../../index.ts";
+import app from "../app.ts";
 import { createAccessContext } from "../../testing/access-context.ts";
 import { insertUser } from "../../testing/user.ts";
 

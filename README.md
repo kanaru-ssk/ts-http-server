@@ -6,8 +6,9 @@ TypeScript で HTTP サーバーを実装するサンプルリポジトリ。
 
 ```
 app/
-  index.ts          ルーティング
+  index.ts          Worker のエントリーポイント
   http/
+    app.ts          Hono のアプリ。middleware とルートを組み立てる
     factory.ts      HTTP 層の Env の型と、ハンドラ・middleware を作る関数
     handlers/       Hono が Context を渡して呼び、レスポンスを返すハンドラ（ルート、エラー）
     middleware/     middleware
