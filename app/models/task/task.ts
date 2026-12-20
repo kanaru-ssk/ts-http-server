@@ -1,15 +1,16 @@
 import z from "zod";
 import { now, unixTimestampMsSchema } from "../timestamp/timestamp";
 import { userIdSchema, type UserId } from "../user/user.ts";
+import { TASK_ERROR } from "./error.ts";
 
-export const taskIdSchema = z.uuid("INVALID_TASK_ID").brand("TaskId");
+export const taskIdSchema = z.uuid(TASK_ERROR.INVALID_ID).brand("TaskId");
 
 export type TaskId = z.infer<typeof taskIdSchema>;
 
 export const taskNameSchema = z
-  .string("INVALID_TASK_NAME")
-  .min(1, "INVALID_TASK_NAME")
-  .max(255, "INVALID_TASK_NAME")
+  .string(TASK_ERROR.INVALID_NAME)
+  .min(1, TASK_ERROR.INVALID_NAME)
+  .max(255, TASK_ERROR.INVALID_NAME)
   .brand("TaskName");
 
 export type TaskName = z.infer<typeof taskNameSchema>;
@@ -20,7 +21,7 @@ export const TASK_STATUS = {
 } as const;
 
 export const taskStatusSchema = z
-  .enum(Object.values(TASK_STATUS), "INVALID_TASK_STATUS")
+  .enum(Object.values(TASK_STATUS), TASK_ERROR.INVALID_STATUS)
   .brand("TaskStatus");
 
 export type TaskStatus = z.infer<typeof taskStatusSchema>;
