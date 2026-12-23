@@ -10,7 +10,7 @@ app/
   http/
     app.ts          Hono のアプリ。middleware とルートを組み立てる
     factory.ts      HTTP 層の Env の型と、ハンドラ・middleware を作る関数
-    handlers/       Hono が Context を渡して呼び、レスポンスを返すハンドラ（ルート、エラー）
+    handlers/       Hono が Context を渡して呼び、レスポンスを返すハンドラ（ルート、エラー）。1 エンドポイント 1 ファイル（例: task/get.ts）
     middleware/     middleware
   models/<entity>/  エンティティごとのモデル（下記）
   testing/          テスト用のヘルパー

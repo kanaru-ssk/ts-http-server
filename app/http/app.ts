@@ -1,11 +1,9 @@
 import { Hono } from "hono";
-import {
-  createTaskHandler,
-  deleteTaskHandler,
-  getTaskHandler,
-  listTasksHandler,
-  updateTaskHandler,
-} from "./handlers/task.ts";
+import { createTaskHandler } from "./handlers/task/create.ts";
+import { deleteTaskHandler } from "./handlers/task/delete.ts";
+import { getTaskHandler } from "./handlers/task/get.ts";
+import { listTasksHandler } from "./handlers/task/list.ts";
+import { updateTaskHandler } from "./handlers/task/update.ts";
 import { errorHandler } from "./handlers/error-handler.ts";
 import { healthHandler } from "./handlers/health.ts";
 import { HTTPException } from "hono/http-exception";
