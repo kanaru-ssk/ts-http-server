@@ -12,7 +12,7 @@ import {
 setupTaskTest();
 
 describe("POST /api/v1/task/list", () => {
-  test("すべての task を新しい順に 200 で返す", async () => {
+  test("[200] ok (newest first)", async () => {
     const newer = { ...TASK, id: NEWER_TASK_ID, createdAt: 3000, updatedAt: 3000 };
     await insertTask(newer);
 
@@ -22,7 +22,7 @@ describe("POST /api/v1/task/list", () => {
     expect(await res.json()).toEqual({ tasks: [newer, TASK] });
   });
 
-  test("task がなければ 200 と空の配列を返す", async () => {
+  test("[200] no tasks", async () => {
     await env.DB.prepare("DELETE FROM tasks").run();
 
     const res = await post("/api/v1/task/list");
@@ -31,7 +31,7 @@ describe("POST /api/v1/task/list", () => {
     expect(await res.json()).toEqual({ tasks: [] });
   });
 
-  test("他のユーザーの task は含まれない", async () => {
+  test("[200] excludes other users' tasks", async () => {
     const othersTask = { ...TASK, id: NEWER_TASK_ID, userId: OTHER_USER.id };
     await insertTask(othersTask);
 

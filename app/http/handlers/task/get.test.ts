@@ -18,7 +18,7 @@ describe("POST /api/v1/task/get", () => {
     expect(await res.json()).toEqual({ task: TASK });
   });
 
-  test("[400] taskId is not uuid", async () => {
+  test("[400] id is not a UUID", async () => {
     const res = await getTask("1");
 
     expect(res.status).toBe(400);
@@ -32,7 +32,7 @@ describe("POST /api/v1/task/get", () => {
     expect(await res.json()).toEqual({ error: "TASK_NOT_FOUND" });
   });
 
-  test("[404] other users task", async () => {
+  test("[404] another user's task", async () => {
     expect((await getTask(TASK_ID, OTHER_USER)).status).toBe(404);
   });
 });

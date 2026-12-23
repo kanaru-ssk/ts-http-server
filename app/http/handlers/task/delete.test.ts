@@ -14,7 +14,7 @@ import {
 setupTaskTest();
 
 describe("POST /api/v1/task/delete", () => {
-  test("指定した task だけを削除し 200 と空のオブジェクトを返す", async () => {
+  test("[200] ok", async () => {
     await insertTask({ ...TASK, id: NEWER_TASK_ID });
 
     const res = await post("/api/v1/task/delete", { id: TASK_ID });
@@ -25,21 +25,21 @@ describe("POST /api/v1/task/delete", () => {
     expect((await getTask(NEWER_TASK_ID)).status).toBe(200);
   });
 
-  test("id が UUID でなければ 400 と INVALID_TASK_ID を返す", async () => {
+  test("[400] id is not a UUID", async () => {
     const res = await post("/api/v1/task/delete", { id: "1" });
 
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({ error: "INVALID_TASK_ID" });
   });
 
-  test("task がなければ 404 と TASK_NOT_FOUND を返す", async () => {
+  test("[404] task not found", async () => {
     const res = await post("/api/v1/task/delete", { id: UNKNOWN_TASK_ID });
 
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({ error: "TASK_NOT_FOUND" });
   });
 
-  test("他のユーザーの task なら 404 を返し、削除しない", async () => {
+  test("[404] another user's task", async () => {
     expect((await post("/api/v1/task/delete", { id: TASK_ID }, OTHER_USER)).status).toBe(404);
     expect((await getTask(TASK_ID)).status).toBe(200);
   });

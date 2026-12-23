@@ -14,7 +14,7 @@ import {
 setupTaskTest();
 
 describe("POST /api/v1/task/update", () => {
-  test("name と status を更新し 200 で返す", async () => {
+  test("[200] ok", async () => {
     const before = Date.now();
     const res = await post("/api/v1/task/update", {
       id: TASK_ID,
@@ -34,7 +34,7 @@ describe("POST /api/v1/task/update", () => {
     expect(await (await getTask(TASK_ID)).json()).toEqual({ task });
   });
 
-  test("指定した task だけを更新する", async () => {
+  test("[200] does not update other tasks", async () => {
     const other = { ...TASK, id: NEWER_TASK_ID };
     await insertTask(other);
 
@@ -47,7 +47,7 @@ describe("POST /api/v1/task/update", () => {
     ["id", "INVALID_TASK_ID", { id: "1" }],
     ["name", "INVALID_TASK_NAME", { name: "" }],
     ["status", "INVALID_TASK_STATUS", { status: "doing" }],
-  ] as const)("%s が不正なら 400 と %s を返す", async ([, error, invalid]) => {
+  ] as const)("[400] %s is invalid", async ([, error, invalid]) => {
     const res = await post("/api/v1/task/update", {
       id: TASK_ID,
       name: "卵を買う",
@@ -59,7 +59,7 @@ describe("POST /api/v1/task/update", () => {
     expect(await res.json()).toEqual({ error });
   });
 
-  test("task がなければ 404 と TASK_NOT_FOUND を返す", async () => {
+  test("[404] task not found", async () => {
     const res = await post("/api/v1/task/update", {
       id: UNKNOWN_TASK_ID,
       name: "卵を買う",
@@ -70,7 +70,7 @@ describe("POST /api/v1/task/update", () => {
     expect(await res.json()).toEqual({ error: "TASK_NOT_FOUND" });
   });
 
-  test("他のユーザーの task なら 404 を返し、変更しない", async () => {
+  test("[404] another user's task", async () => {
     const body = { id: TASK_ID, name: "卵を買う", status: "done" };
 
     expect((await post("/api/v1/task/update", body, OTHER_USER)).status).toBe(404);
