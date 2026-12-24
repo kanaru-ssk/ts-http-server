@@ -5,7 +5,7 @@ import app from "../http/app.ts";
 import { createAccessContext } from "./access-context.ts";
 import { insertUser } from "./user.ts";
 
-/** vitest.config.ts で追加しているバインディング */
+/** vitest.config.ts で追加したバインディング */
 const testEnv = env as typeof env & { TEST_MIGRATIONS: D1Migration[] };
 
 export const TASK_ID = "00000000-0000-4000-8000-000000000001";
@@ -47,7 +47,7 @@ export const post = async (path: string, body: unknown = {}, user = USER) =>
 
 export const getTask = (id: string, user = USER) => post("/api/v1/task/get", { id }, user);
 
-/** task のハンドラのテストの準備。マイグレーションを適用し、テストごとに DB を TASK だけがある状態に戻す。 */
+/** テストごとに、DB を TASK だけがある状態に戻す。 */
 export const setupTaskTest = () => {
   beforeAll(async () => {
     await applyD1Migrations(env.DB, testEnv.TEST_MIGRATIONS);

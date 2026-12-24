@@ -8,7 +8,6 @@ import { accessMiddleware } from "./access.ts";
 
 const USER_ID = "00000000-0000-4000-8000-0000000000a1";
 
-/** accessMiddleware が context に入れた userId を返すだけのアプリ */
 const app = new Hono<AuthedEnv>()
   .use(accessMiddleware)
   .get("/", (c) => c.json({ userId: c.var.userId }))

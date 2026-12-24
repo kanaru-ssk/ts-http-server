@@ -10,7 +10,7 @@ const validationCauseSchema = z.object({
 
 const ERROR_CODE = /^[A-Z][A-Z0-9_]*$/;
 
-/** Hono や zod の既定メッセージなど、エラーコードでないものはステータスに応じたコードにする */
+/** Hono や zod の既定メッセージは、ステータスに応じたコードに置き換える。 */
 const toErrorCode = (message: string, status: number) => {
   if (ERROR_CODE.test(message)) {
     return message;
@@ -34,7 +34,6 @@ const getErrorCode = (err: HTTPException) => {
   return toErrorCode(message, err.status);
 };
 
-/** API には JSON、画面には HTML で返す */
 const respond = (c: Context, status: ContentfulStatusCode, error: string) =>
   c.req.path.startsWith("/api/")
     ? c.json({ error }, status)
@@ -46,7 +45,6 @@ export const errorHandler: ErrorHandler = (err, c) => {
     if (err.status >= 500) {
       console.error(err);
     } else {
-      // クライアント側の誤りなので、スタックトレースは残さない。
       console.warn({ status: err.status, error, method: c.req.method, path: c.req.path });
     }
     return respond(c, err.status, error);

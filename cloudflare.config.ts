@@ -7,7 +7,7 @@ export default defineConfig({
     name: "ts-http-server",
     compatibilityDate: "2026-12-10",
     entrypoint,
-    // 公開するときに、Cloudflare Access で保護したドメインを指定する。
+    // 先に Cloudflare Access で保護してから指定する。
     // domains: ["example.com"],
     workersDev: false,
     previewUrls: false,
@@ -22,8 +22,7 @@ export default defineConfig({
         id: pkg.config.d1DatabaseId,
         name: "ts-http-server",
       }),
-      // クライアントの IP ごとに制限する。period は 10 秒か 60 秒だけを指定できる。
-      // namespace は、同じアカウントのほかの Worker と重ならない値にする。
+      // namespace は、同じアカウントのほかの Worker と重複させない。period は 10 か 60 のみ。
       RATE_LIMITER: bindings.rateLimit({
         namespace: "1007",
         simple: { limit: 60, period: 60 },

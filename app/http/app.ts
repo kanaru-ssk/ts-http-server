@@ -15,7 +15,6 @@ import { secureHeaders } from "hono/secure-headers";
 import { accessMiddleware } from "./middleware/access.ts";
 import { rateLimitMiddleware } from "./middleware/rate-limit.ts";
 
-/** HTTP リクエストを処理する Hono のアプリ。middleware とルートを組み立てる。 */
 const app = new Hono<AppEnv>();
 
 app.use(
@@ -32,18 +31,16 @@ app.use(
 app.use(csrf());
 app.use(rateLimitMiddleware);
 
-// 認証なしで公開するルート。authed より前に登録する。
+// 認証不要のルートは authed より前に登録する。
 app.get("/api/health", healthHandler);
 
-// ここから先は、未定義のルートも含めて認証を必要とする。
+// 未定義のルートも含めて認証を必要とする。
 const authed = new Hono<AuthedEnv>();
 authed.use(accessMiddleware);
 
-// 画面
 authed.get("/", homePageHandler);
 authed.post("/tasks", createTaskFormHandler);
 
-// API
 authed.post("/api/v1/task/get", getTaskHandler);
 authed.post("/api/v1/task/list", listTasksHandler);
 authed.post("/api/v1/task/create", createTaskHandler);
