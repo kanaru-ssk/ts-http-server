@@ -14,5 +14,5 @@ test("/health 以外は、未定義のルートでも認証を必要とする", 
   const res = await app.request("/unknown", {}, env, createAccessContext());
 
   expect(res.status).toBe(401);
-  expect(await res.json()).toEqual({ error: "UNAUTHORIZED" });
+  expect(await res.text()).toContain("UNAUTHORIZED");
 });

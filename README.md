@@ -1,6 +1,6 @@
 # ts-http-server
 
-TypeScript で HTTP サーバーを実装するサンプルリポジトリ。
+TypeScript で HTTP サーバー（JSON API と、JSX の SSR による画面）を実装するサンプルリポジトリ。
 
 ## ディレクトリ構成
 
@@ -10,7 +10,8 @@ app/
   http/
     app.ts          Hono のアプリ。middleware とルートを組み立てる
     factory.ts      HTTP 層の Env の型と、ハンドラ・middleware を作る関数
-    handlers/       Hono が Context を渡して呼び、レスポンスを返すハンドラ（ルート、エラー）。1 エンドポイント 1 ファイル（例: task/get.ts）
+    handlers/       Hono が Context を渡して呼び、レスポンスを返すハンドラ（ルート、エラー）。1 エンドポイント 1 ファイル（例: task/get.ts）。画面は page/ に置く
+    views/          画面の JSX と CSS。props を受け取って表示するだけで、データは読まない
     middleware/     middleware
   models/<entity>/  エンティティごとのモデル（下記）
   testing/          テスト用のヘルパー
@@ -68,7 +69,7 @@ API はリクエストごとに `users` テーブルを参照せず、Access の
 
 ## エラー応答
 
-エラーは `{ "error": "<エラーコード>" }` の形で返す。
+`/api/` 以下のエラーは `{ "error": "<エラーコード>" }` の形で返す。それ以外は HTML のエラーページで返す。
 
 `INVALID_TASK_NAME` や `TASK_NOT_FOUND` のようなエラーコードは、ドメインの知識として `app/models/<entity>/error.ts` に定義し、API の応答にもそのまま使う。
 エラーコードは API の契約の一部なので、値を変えると破壊的変更になる。

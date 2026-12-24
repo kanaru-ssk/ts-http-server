@@ -62,10 +62,23 @@ describe("エラー応答", () => {
     warn.mockRestore();
   });
 
-  test("未定義のルートなら 404 と NOT_FOUND を返す", async () => {
-    const res = await app.request("/unknown", {}, env, createAccessContext({ user_uuid: USER.id }));
+  test("API の未定義のルートなら 404 と NOT_FOUND を返す", async () => {
+    const res = await app.request(
+      "/api/unknown",
+      {},
+      env,
+      createAccessContext({ user_uuid: USER.id }),
+    );
 
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({ error: "NOT_FOUND" });
+  });
+
+  test("API 以外のエラーは HTML で返す", async () => {
+    const res = await app.request("/unknown", {}, env, createAccessContext({ user_uuid: USER.id }));
+
+    expect(res.status).toBe(404);
+    expect(res.headers.get("Content-Type")).toContain("text/html");
+    expect(await res.text()).toContain("NOT_FOUND");
   });
 });

@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers";
 import { Hono } from "hono";
 import { describe, expect, test } from "vite-plus/test";
 import type { AuthedEnv } from "../factory.ts";
-import { errorHandler } from "../handlers/error-handler.ts";
+import { errorHandler } from "../handlers/error-handler.tsx";
 import { createAccessContext } from "../../testing/access-context.ts";
 import { accessMiddleware } from "./access.ts";
 
@@ -39,6 +39,6 @@ describe("Cloudflare Access の認証", () => {
     const res = await request(identity);
 
     expect(res.status).toBe(401);
-    expect(await res.json()).toEqual({ error: "UNAUTHORIZED" });
+    expect(await res.text()).toContain("UNAUTHORIZED");
   });
 });
