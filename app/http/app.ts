@@ -11,12 +11,26 @@ import { homePageHandler } from "./handlers/page/home.tsx";
 import { HTTPException } from "hono/http-exception";
 import type { AppEnv, AuthedEnv } from "./factory.ts";
 import { csrf } from "hono/csrf";
+import { secureHeaders } from "hono/secure-headers";
 import { accessMiddleware } from "./middleware/access.ts";
+import { rateLimitMiddleware } from "./middleware/rate-limit.ts";
 
 /** HTTP リクエストを処理する Hono のアプリ。middleware とルートを組み立てる。 */
 const app = new Hono<AppEnv>();
 
+app.use(
+  secureHeaders({
+    contentSecurityPolicy: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'none'"],
+      styleSrc: ["'self'"],
+      formAction: ["'self'"],
+      frameAncestors: ["'none'"],
+    },
+  }),
+);
 app.use(csrf());
+app.use(rateLimitMiddleware);
 
 // 認証なしで公開するルート。authed より前に登録する。
 app.get("/api/health", healthHandler);

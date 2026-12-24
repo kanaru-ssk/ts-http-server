@@ -26,6 +26,13 @@ describe("GET /", () => {
     expect(html).toContain(TASK.name);
   });
 
+  test("[200] has security headers", async () => {
+    const { headers } = await getHome();
+
+    expect(headers.get("Content-Security-Policy")).toContain("script-src 'none'");
+    expect(headers.get("X-Content-Type-Options")).toBe("nosniff");
+  });
+
   test("[200] escapes task name", async () => {
     await insertTask({ ...TASK, id: NEWER_TASK_ID, name: "<script>" });
 
