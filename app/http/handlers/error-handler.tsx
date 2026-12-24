@@ -1,6 +1,8 @@
-import type { ErrorHandler } from "hono";
+import type { Context, ErrorHandler } from "hono";
 import { HTTPException } from "hono/http-exception";
+import type { ContentfulStatusCode } from "hono/utils/http-status";
 import z from "zod";
+import { ErrorPage } from "../views/pages/error.tsx";
 
 const validationCauseSchema = z.object({
   issues: z.array(z.object({ issues: z.array(z.object({ message: z.string() })) })),
@@ -32,6 +34,12 @@ const getErrorCode = (err: HTTPException) => {
   return toErrorCode(message, err.status);
 };
 
+/** API には JSON、画面には HTML で返す */
+const respond = (c: Context, status: ContentfulStatusCode, error: string) =>
+  c.req.path.startsWith("/api/")
+    ? c.json({ error }, status)
+    : c.html(<ErrorPage status={status} error={error} />, status);
+
 export const errorHandler: ErrorHandler = (err, c) => {
   if (err instanceof HTTPException) {
     const error = getErrorCode(err);
@@ -41,8 +49,8 @@ export const errorHandler: ErrorHandler = (err, c) => {
       // クライアント側の誤りなので、スタックトレースは残さない。
       console.warn({ status: err.status, error, method: c.req.method, path: c.req.path });
     }
-    return c.json({ error }, err.status);
+    return respond(c, err.status, error);
   }
   console.error(err);
-  return c.json({ error: "INTERNAL_SERVER_ERROR" }, 500);
+  return respond(c, 500, "INTERNAL_SERVER_ERROR");
 };

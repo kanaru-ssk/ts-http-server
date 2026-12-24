@@ -4,8 +4,10 @@ import { deleteTaskHandler } from "./handlers/task/delete.ts";
 import { getTaskHandler } from "./handlers/task/get.ts";
 import { listTasksHandler } from "./handlers/task/list.ts";
 import { updateTaskHandler } from "./handlers/task/update.ts";
-import { errorHandler } from "./handlers/error-handler.ts";
+import { errorHandler } from "./handlers/error-handler.tsx";
 import { healthHandler } from "./handlers/health.ts";
+import { createTaskFormHandler } from "./handlers/page/create-task.ts";
+import { homePageHandler } from "./handlers/page/home.tsx";
 import { HTTPException } from "hono/http-exception";
 import type { AppEnv, AuthedEnv } from "./factory.ts";
 import { csrf } from "hono/csrf";
@@ -17,12 +19,17 @@ const app = new Hono<AppEnv>();
 app.use(csrf());
 
 // 認証なしで公開するルート。authed より前に登録する。
-app.get("/health", healthHandler);
+app.get("/api/health", healthHandler);
 
 // ここから先は、未定義のルートも含めて認証を必要とする。
 const authed = new Hono<AuthedEnv>();
 authed.use(accessMiddleware);
 
+// 画面
+authed.get("/", homePageHandler);
+authed.post("/tasks", createTaskFormHandler);
+
+// API
 authed.post("/api/v1/task/get", getTaskHandler);
 authed.post("/api/v1/task/list", listTasksHandler);
 authed.post("/api/v1/task/create", createTaskHandler);
