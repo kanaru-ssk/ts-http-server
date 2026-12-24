@@ -1,11 +1,16 @@
 import { bindings, defineConfig } from "cf/config";
 import * as entrypoint from "./app/index.ts" with { type: "cf-worker" };
+import pkg from "./package.json" with { type: "json" };
 
 export default defineConfig({
   worker: {
     name: "ts-http-server",
     compatibilityDate: "2026-12-10",
     entrypoint,
+    // 公開するときに、Cloudflare Access で保護したドメインを指定する。
+    // domains: ["example.com"],
+    workersDev: false,
+    previewUrls: false,
     access: {
       dev: {
         aud: "ts-http-server-dev",
@@ -14,9 +19,18 @@ export default defineConfig({
     },
     env: {
       DB: bindings.d1({
-        id: "c020574a-5623-407b-be0c-cd192bab9545",
-        name: "local-db-ts-http-server",
+        id: pkg.config.d1DatabaseId,
+        name: "ts-http-server",
       }),
+      // クライアントの IP ごとに制限する。period は 10 秒か 60 秒だけを指定できる。
+      // namespace は、同じアカウントのほかの Worker と重ならない値にする。
+      RATE_LIMITER: bindings.rateLimit({
+        namespace: "1007",
+        simple: { limit: 60, period: 60 },
+      }),
+    },
+    observability: {
+      enabled: true,
     },
   },
 });
