@@ -1,7 +1,7 @@
 import { HTTPException } from "hono/http-exception";
 import { defineMiddleware } from "../factory.ts";
 
-/** クライアントの IP ごとにリクエスト数を制限する。開発環境など、IP が分からないときは制限しない。 */
+/** 開発環境など、IP が分からないときは制限しない。 */
 export const rateLimitMiddleware = defineMiddleware(async (c, next) => {
   const ip = c.req.header("CF-Connecting-IP");
   if (ip) {

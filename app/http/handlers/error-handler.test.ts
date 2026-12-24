@@ -5,7 +5,7 @@ import app from "../app.ts";
 import { createAccessContext } from "../../testing/access-context.ts";
 import { insertUser } from "../../testing/user.ts";
 
-/** vitest.config.ts で追加しているバインディング */
+/** vitest.config.ts で追加したバインディング */
 const testEnv = env as typeof env & { TEST_MIGRATIONS: D1Migration[] };
 
 const USER = { id: "00000000-0000-4000-8000-0000000000a1" };

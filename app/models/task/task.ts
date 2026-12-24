@@ -3,7 +3,7 @@ import { now, unixTimestampMsSchema } from "../timestamp/timestamp";
 import { userIdSchema, type UserId } from "../user/user.ts";
 import { TASK_ERROR } from "./error.ts";
 
-/** DB では大文字と小文字が区別されるため、小文字にそろえる。 */
+/** DB は大文字と小文字を区別するため、小文字にそろえる。 */
 export const taskIdSchema = z.uuid(TASK_ERROR.INVALID_ID).toLowerCase().brand("TaskId");
 
 export type TaskId = z.infer<typeof taskIdSchema>;
@@ -41,7 +41,6 @@ export const taskSchema = z
 
 export type Task = z.infer<typeof taskSchema>;
 
-/** 新しい task を作る。DB には保存しない。 */
 export const newTask = (userId: UserId, name: TaskName): Task => {
   const createdAt = now();
   return taskSchema.parse({

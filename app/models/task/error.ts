@@ -1,8 +1,4 @@
-/**
- * task に関するエラーコード。
- * ドメインの知識として定義し、API のエラー応答の error にもそのまま使う。
- * API の契約の一部なので、値を変えると破壊的変更になる。
- */
+/** API の応答にそのまま使うため、値を変えると破壊的変更になる。 */
 export const TASK_ERROR = {
   INVALID_ID: "INVALID_TASK_ID",
   INVALID_NAME: "INVALID_TASK_NAME",

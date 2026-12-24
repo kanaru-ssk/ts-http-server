@@ -2,7 +2,7 @@ import { applyD1Migrations, type D1Migration } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { expect, test } from "vite-plus/test";
 
-/** vitest.config.ts で追加しているバインディング */
+/** vitest.config.ts で追加したバインディング */
 type TestEnv = {
   SCHEMA_DB: D1Database;
   MIGRATIONS_DB: D1Database;
@@ -15,17 +15,13 @@ const testEnv = env as typeof env & TestEnv;
 // 文字列リテラル | コメント | 引用符付き識別子 | 単語 | 記号
 const SQL_TOKEN = /'(?:[^']|'')*'|--[^\n]*|\/\*[\s\S]*?\*\/|"\w+"|\w+|[^\s\w]/g;
 
-/**
- * ALTER TABLE を実行すると sqlite_schema の定義文の空白や引用符が変わるため、
- * コメント・空白・識別子の引用符の違いを取り除く。
- */
+/** ALTER TABLE で変わる空白や引用符と、コメントの違いを取り除く。 */
 const normalizeSql = (sql: string) =>
   (sql.match(SQL_TOKEN) ?? [])
     .filter((token) => !token.startsWith("--") && !token.startsWith("/*"))
     .map((token) => token.replace(/^"(\w+)"$/, "$1"))
     .join(" ");
 
-/** SQL を DB に適用し、作成されたテーブルやインデックスなどの定義を返す。D1 や SQLite の内部テーブルは除く。 */
 const applySql = async (db: D1Database, migrations: D1Migration[]) => {
   await applyD1Migrations(db, migrations);
   const { results } = await db

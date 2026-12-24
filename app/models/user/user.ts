@@ -1,7 +1,7 @@
 import z from "zod";
 import { unixTimestampMsSchema } from "../timestamp/timestamp.ts";
 
-/** Cloudflare Access の user_uuid をそのまま使う。 */
+/** Cloudflare Access の user_uuid */
 export const userIdSchema = z.uuid("INVALID_USER_ID").toLowerCase().brand("UserId");
 
 export type UserId = z.infer<typeof userIdSchema>;

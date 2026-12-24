@@ -3,7 +3,7 @@ import { defineConfig } from "vite-plus";
 
 export default defineConfig({
   plugins: [
-    // テストは Workers 上で実行する。SQL は Node.js 側で読み込み、バインディングとして渡す。
+    // テストは Workers 上で動き、ファイルを読めないため、SQL はバインディングで渡す。
     cloudflareTest(async () => ({
       config: true,
       miniflare: {
