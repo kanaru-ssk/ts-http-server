@@ -41,23 +41,6 @@ export const taskSchema = z
 
 export type Task = z.infer<typeof taskSchema>;
 
-/** 一覧の 1 ページの件数 */
-export const taskListLimitSchema = z
-  .int(TASK_ERROR.INVALID_LIST_LIMIT)
-  .min(1, TASK_ERROR.INVALID_LIST_LIMIT)
-  .max(100, TASK_ERROR.INVALID_LIST_LIMIT);
-
-/** 一覧の続きの位置。前のページの最後の task を指す。 */
-export const taskListCursorSchema = z.object(
-  {
-    createdAt: z.int(TASK_ERROR.INVALID_LIST_CURSOR).min(0, TASK_ERROR.INVALID_LIST_CURSOR),
-    id: z.uuid(TASK_ERROR.INVALID_LIST_CURSOR).toLowerCase(),
-  },
-  TASK_ERROR.INVALID_LIST_CURSOR,
-);
-
-export type TaskListCursor = z.infer<typeof taskListCursorSchema>;
-
 /** 新しい task を作る。DB には保存しない。 */
 export const newTask = (userId: UserId, name: TaskName): Task => {
   const createdAt = now();

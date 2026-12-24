@@ -66,11 +66,6 @@ API はリクエストごとに `users` テーブルを参照せず、Access の
 `user_uuid` は、ユーザーが一度 Access でログインした後に、Zero Trust ダッシュボードのユーザー一覧で確認できる。
 開発サーバーでは、`cloudflare.config.ts` の `access.dev` の `user_uuid` が使われ、`npm run db:seed` で同じ id のユーザーが登録される。
 
-## 一覧のページング
-
-`POST /api/v1/task/list` は、新しい順に `limit` 件（既定は 50、最大 100）を返す。
-続きがあれば `nextCursor` を返すので、次のリクエストの `cursor` にそのまま渡す。続きがなければ `null` を返す。
-
 ## エラー応答
 
 エラーは `{ "error": "<エラーコード>" }` の形で返す。
