@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vite-plus/test";
 import {
   getTask,
+  insertTask,
   OTHER_USER,
   setupTaskTest,
   TASK,
@@ -16,6 +17,16 @@ describe("POST /api/v1/task/get", () => {
 
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ task: TASK });
+  });
+
+  test("[200] id is uppercase", async () => {
+    const id = "abcdef00-0000-4000-8000-000000000001";
+    await insertTask({ ...TASK, id });
+
+    const res = await getTask(id.toUpperCase());
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ task: { ...TASK, id } });
   });
 
   test("[400] id is not a UUID", async () => {

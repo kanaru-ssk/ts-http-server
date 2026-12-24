@@ -1,6 +1,6 @@
 import { applyD1Migrations, type D1Migration } from "cloudflare:test";
 import { env } from "cloudflare:workers";
-import { beforeAll, describe, expect, test } from "vite-plus/test";
+import { beforeAll, describe, expect, test, vi } from "vite-plus/test";
 import app from "../app.ts";
 import { createAccessContext } from "../../testing/access-context.ts";
 import { insertUser } from "../../testing/user.ts";
@@ -49,6 +49,17 @@ describe("エラー応答", () => {
 
     expect(res.status).toBe(403);
     expect(await res.json()).toEqual({ error: "FORBIDDEN" });
+  });
+
+  test("4xx はスタックトレースを含めず、エラーコードとパスだけをログに残す", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    await post("{");
+
+    expect(warn.mock.calls).toEqual([
+      [{ status: 400, error: "INVALID_REQUEST", method: "POST", path: "/api/v1/task/get" }],
+    ]);
+    warn.mockRestore();
   });
 
   test("未定義のルートなら 404 と NOT_FOUND を返す", async () => {

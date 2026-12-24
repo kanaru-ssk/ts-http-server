@@ -9,5 +9,5 @@ export type AuthedEnv = AppEnv & { Variables: { userId: UserId } };
 
 export const { defineHandler } = createFactory<AppEnv>();
 
-export const { createMiddleware: createAuthedMiddleware, defineHandler: defineAuthedHandler } =
+export const { defineMiddleware: defineAuthedMiddleware, defineHandler: defineAuthedHandler } =
   createFactory<AuthedEnv>();

@@ -3,12 +3,14 @@ import { now, unixTimestampMsSchema } from "../timestamp/timestamp";
 import { userIdSchema, type UserId } from "../user/user.ts";
 import { TASK_ERROR } from "./error.ts";
 
-export const taskIdSchema = z.uuid(TASK_ERROR.INVALID_ID).brand("TaskId");
+/** DB では大文字と小文字が区別されるため、小文字にそろえる。 */
+export const taskIdSchema = z.uuid(TASK_ERROR.INVALID_ID).toLowerCase().brand("TaskId");
 
 export type TaskId = z.infer<typeof taskIdSchema>;
 
 export const taskNameSchema = z
   .string(TASK_ERROR.INVALID_NAME)
+  .trim()
   .min(1, TASK_ERROR.INVALID_NAME)
   .max(255, TASK_ERROR.INVALID_NAME)
   .brand("TaskName");
