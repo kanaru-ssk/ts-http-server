@@ -19,7 +19,7 @@ const app = new Hono<AppEnv>();
 app.use(csrf());
 
 // 認証なしで公開するルート。authed より前に登録する。
-app.get("/health", healthHandler);
+app.get("/api/health", healthHandler);
 
 // ここから先は、未定義のルートも含めて認証を必要とする。
 const authed = new Hono<AuthedEnv>();
