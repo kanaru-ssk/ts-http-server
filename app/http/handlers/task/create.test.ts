@@ -22,8 +22,15 @@ describe("POST /api/v1/task/create", () => {
     expect(res.status).toBe(200);
   });
 
+  test("[200] trims name", async () => {
+    const res = await post("/api/v1/task/create", { name: " 卵を買う " });
+
+    expect(await res.json()).toMatchObject({ task: { name: "卵を買う" } });
+  });
+
   test.for([
     ["empty", { name: "" }],
+    ["only spaces", { name: " 　 " }],
     ["256 characters", { name: "a".repeat(256) }],
     ["missing", {}],
   ] as const)("[400] name is %s", async ([, body]) => {

@@ -1,6 +1,13 @@
 import type { UnixTimestampMs } from "../timestamp/timestamp.ts";
 import type { UserId } from "../user/user.ts";
-import { taskSchema, type Task, type TaskId, type TaskName, type TaskStatus } from "./task.ts";
+import {
+  taskSchema,
+  type Task,
+  type TaskId,
+  type TaskListCursor,
+  type TaskName,
+  type TaskStatus,
+} from "./task.ts";
 
 // 取得・更新・削除は、userId のユーザーの task だけを対象にする。
 
@@ -16,14 +23,34 @@ export const selectTask = async (db: D1Database, userId: UserId, id: TaskId) => 
   return row ? taskSchema.parse(row) : null;
 };
 
-/** 新しい順に返す。 */
-export const selectTasks = async (db: D1Database, userId: UserId) => {
-  const { results } = await db
-    .prepare(`SELECT ${TASK_COLUMNS} FROM tasks WHERE user_id = ? ORDER BY created_at DESC, id`)
-    .bind(userId)
-    .all();
+/** 新しい順に最大 limit 件返す。続きがあれば nextCursor を返し、なければ null を返す。 */
+export const selectTasks = async (
+  db: D1Database,
+  userId: UserId,
+  { limit, cursor }: { limit: number; cursor?: TaskListCursor | undefined },
+) => {
+  // 続きがあるかを調べるため、1 件多く取得する。
+  const { results } = await (
+    cursor
+      ? db
+          .prepare(
+            `SELECT ${TASK_COLUMNS} FROM tasks WHERE user_id = ? AND (created_at, id) < (?, ?)
+             ORDER BY created_at DESC, id DESC LIMIT ?`,
+          )
+          .bind(userId, cursor.createdAt, cursor.id, limit + 1)
+      : db
+          .prepare(
+            `SELECT ${TASK_COLUMNS} FROM tasks WHERE user_id = ?
+             ORDER BY created_at DESC, id DESC LIMIT ?`,
+          )
+          .bind(userId, limit + 1)
+  ).all();
 
-  return results.map((row) => taskSchema.parse(row));
+  const tasks = results.slice(0, limit).map((row) => taskSchema.parse(row));
+  const last = tasks.at(-1);
+  const nextCursor: TaskListCursor | null =
+    results.length > limit && last ? { createdAt: last.createdAt, id: last.id } : null;
+  return { tasks, nextCursor };
 };
 
 export const insertTask = async (db: D1Database, task: Task) => {

@@ -34,12 +34,14 @@ const getErrorCode = (err: HTTPException) => {
 
 export const errorHandler: ErrorHandler = (err, c) => {
   if (err instanceof HTTPException) {
+    const error = getErrorCode(err);
     if (err.status >= 500) {
       console.error(err);
     } else {
-      console.warn(err);
+      // クライアント側の誤りなので、スタックトレースは残さない。
+      console.warn({ status: err.status, error, method: c.req.method, path: c.req.path });
     }
-    return c.json({ error: getErrorCode(err) }, err.status);
+    return c.json({ error }, err.status);
   }
   console.error(err);
   return c.json({ error: "INTERNAL_SERVER_ERROR" }, 500);
