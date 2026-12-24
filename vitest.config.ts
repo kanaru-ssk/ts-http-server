@@ -7,7 +7,7 @@ export default defineConfig({
     cloudflareTest(async () => ({
       config: true,
       miniflare: {
-        d1Databases: ["SCHEMA_DB", "MIGRATIONS_DB"],
+        d1Databases: ["SCHEMA_DB"],
         bindings: {
           TEST_SCHEMA: await readD1Migrations("db"), // db/schema.sql
           TEST_MIGRATIONS: await readD1Migrations("db/migrations"),
@@ -15,4 +15,7 @@ export default defineConfig({
       },
     })),
   ],
+  test: {
+    setupFiles: ["./app/testing/setup.ts"],
+  },
 });

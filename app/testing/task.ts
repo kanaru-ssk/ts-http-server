@@ -1,12 +1,8 @@
-import { applyD1Migrations, type D1Migration } from "cloudflare:test";
 import { env } from "cloudflare:workers";
-import { beforeAll, beforeEach } from "vite-plus/test";
+import { beforeEach } from "vite-plus/test";
 import app from "../http/app.ts";
 import { createAccessContext } from "./access-context.ts";
 import { insertUser } from "./user.ts";
-
-/** vitest.config.ts で追加したバインディング */
-const testEnv = env as typeof env & { TEST_MIGRATIONS: D1Migration[] };
 
 export const TASK_ID = "00000000-0000-4000-8000-000000000001";
 export const UNKNOWN_TASK_ID = "00000000-0000-4000-8000-000000000002";
@@ -49,10 +45,6 @@ export const getTask = (id: string, user = USER) => post("/api/v1/task/get", { i
 
 /** テストごとに、DB を TASK だけがある状態に戻す。 */
 export const setupTaskTest = () => {
-  beforeAll(async () => {
-    await applyD1Migrations(env.DB, testEnv.TEST_MIGRATIONS);
-  });
-
   beforeEach(async () => {
     await env.DB.batch([env.DB.prepare("DELETE FROM tasks"), env.DB.prepare("DELETE FROM users")]);
     await insertUser(USER);

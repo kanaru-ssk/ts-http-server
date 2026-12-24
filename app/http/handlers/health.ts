@@ -1,4 +1,4 @@
-import z from "zod";
+import * as z from "zod";
 import { defineHandler } from "../factory.ts";
 
 export const healthHandler = defineHandler({

@@ -1,5 +1,5 @@
 import { HTTPException } from "hono/http-exception";
-import z from "zod";
+import * as z from "zod";
 import { defineAuthedMiddleware } from "../factory.ts";
 import { userIdSchema } from "../../models/user/user.ts";
 

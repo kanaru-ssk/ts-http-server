@@ -3,14 +3,7 @@ import { env } from "cloudflare:workers";
 import { expect, test } from "vite-plus/test";
 
 /** vitest.config.ts で追加したバインディング */
-type TestEnv = {
-  SCHEMA_DB: D1Database;
-  MIGRATIONS_DB: D1Database;
-  TEST_SCHEMA: D1Migration[];
-  TEST_MIGRATIONS: D1Migration[];
-};
-
-const testEnv = env as typeof env & TestEnv;
+const testEnv = env as typeof env & { SCHEMA_DB: D1Database; TEST_SCHEMA: D1Migration[] };
 
 // 文字列リテラル | コメント | 引用符付き識別子 | 単語 | 記号
 const SQL_TOKEN = /'(?:[^']|'')*'|--[^\n]*|\/\*[\s\S]*?\*\/|"\w+"|\w+|[^\s\w]/g;
@@ -22,8 +15,7 @@ const normalizeSql = (sql: string) =>
     .map((token) => token.replace(/^"(\w+)"$/, "$1"))
     .join(" ");
 
-const applySql = async (db: D1Database, migrations: D1Migration[]) => {
-  await applyD1Migrations(db, migrations);
+const dumpSchema = async (db: D1Database) => {
   const { results } = await db
     .prepare(
       `SELECT type, name, tbl_name, sql FROM sqlite_schema
@@ -36,8 +28,9 @@ const applySql = async (db: D1Database, migrations: D1Migration[]) => {
 };
 
 test("schema.sql とすべてのマイグレーションの適用結果が一致する", async () => {
-  const expected = await applySql(testEnv.SCHEMA_DB, testEnv.TEST_SCHEMA);
+  await applyD1Migrations(testEnv.SCHEMA_DB, testEnv.TEST_SCHEMA);
+  const expected = await dumpSchema(testEnv.SCHEMA_DB);
 
   expect(expected).not.toEqual([]);
-  expect(await applySql(testEnv.MIGRATIONS_DB, testEnv.TEST_MIGRATIONS)).toEqual(expected);
+  expect(await dumpSchema(env.DB)).toEqual(expected);
 });
