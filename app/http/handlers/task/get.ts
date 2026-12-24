@@ -1,5 +1,5 @@
 import { HTTPException } from "hono/http-exception";
-import z from "zod";
+import * as z from "zod";
 import { taskIdSchema, taskSchema } from "../../../models/task/task.ts";
 import { selectTask } from "../../../models/task/repository.ts";
 import { TASK_ERROR } from "../../../models/task/error.ts";

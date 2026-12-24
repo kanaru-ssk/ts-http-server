@@ -1,5 +1,5 @@
-import z from "zod";
-import { now, unixTimestampMsSchema } from "../timestamp/timestamp";
+import * as z from "zod";
+import { now, unixTimestampMsSchema } from "../timestamp/timestamp.ts";
 import { userIdSchema, type UserId } from "../user/user.ts";
 import { TASK_ERROR } from "./error.ts";
 
@@ -22,9 +22,7 @@ export const TASK_STATUS = {
   DONE: "done",
 } as const;
 
-export const taskStatusSchema = z
-  .enum(Object.values(TASK_STATUS), TASK_ERROR.INVALID_STATUS)
-  .brand("TaskStatus");
+export const taskStatusSchema = z.enum(TASK_STATUS, TASK_ERROR.INVALID_STATUS).brand("TaskStatus");
 
 export type TaskStatus = z.infer<typeof taskStatusSchema>;
 

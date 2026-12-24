@@ -1,17 +1,12 @@
-import { applyD1Migrations, type D1Migration } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { beforeAll, describe, expect, test, vi } from "vite-plus/test";
 import app from "../app.ts";
 import { createAccessContext } from "../../testing/access-context.ts";
 import { insertUser } from "../../testing/user.ts";
 
-/** vitest.config.ts で追加したバインディング */
-const testEnv = env as typeof env & { TEST_MIGRATIONS: D1Migration[] };
-
 const USER = { id: "00000000-0000-4000-8000-0000000000a1" };
 
 beforeAll(async () => {
-  await applyD1Migrations(env.DB, testEnv.TEST_MIGRATIONS);
   await insertUser(USER);
 });
 

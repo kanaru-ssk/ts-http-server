@@ -1,4 +1,4 @@
-import z from "zod";
+import * as z from "zod";
 import { unixTimestampMsSchema } from "../timestamp/timestamp.ts";
 
 /** Cloudflare Access の user_uuid */

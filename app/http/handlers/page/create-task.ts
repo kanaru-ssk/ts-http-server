@@ -1,4 +1,4 @@
-import z from "zod";
+import * as z from "zod";
 import { insertTask } from "../../../models/task/repository.ts";
 import { newTask, taskNameSchema } from "../../../models/task/task.ts";
 import { defineAuthedHandler } from "../../factory.ts";
